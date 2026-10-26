@@ -9843,6 +9843,14 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
         if (ctx->updateFlags)
             RecordAbilityBattle(battlerDef, ABILITY_FUR_COAT);
     }
+		if (SearchTraits(battlerTraits, ABILITY_STURDY)
+     && gBattleMons[battlerDef].hp <= (gBattleMons[battlerDef].maxHP / 2)
+		 && usesDefStat)
+    {
+        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(2.0));
+        if (ctx->updateFlags)
+            RecordAbilityBattle(battlerDef, ABILITY_STURDY);
+    }
     if (SearchTraits(battlerTraits, ABILITY_GRASS_PELT)
      && (GetAttackerTerrain(battlerDef, GetTerrain()) & BATTLE_FIELD_GRASSY_TERRAIN) && usesDefStat)
     {
