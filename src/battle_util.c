@@ -13192,15 +13192,8 @@ u32 GetTotalAccuracy(u32 battlerAtk, u32 battlerDef, u32 move)
 
     if (HasWeatherEffect() && gBattleWeather & B_WEATHER_FOG)
     {
-        u8 monType1 = gBattleMons[battlerAtk].types[0];
-        u8 monType2 = gBattleMons[battlerAtk].types[1];
-
-        if (monType1 != TYPE_GHOST && monType2 != TYPE_GHOST &&
-            monType1 != TYPE_DARK  && monType2 != TYPE_DARK  &&
-            monType1 != TYPE_BUG   && monType2 != TYPE_BUG)
-        {
-            calc = (calc * 80) / 100; // modified by 4/5
-        }
+				if (!IS_BATTLER_ANY_TYPE(battlerAtk, TYPE_GHOST, ,TYPE_DARK, TYPE_BUG))
+        calc = (calc * 80) / 100; // modified by 4/5
     }
 
     return calc;
