@@ -6295,7 +6295,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             SetMoveEffect(gBattlerAttacker, gBattlerTarget, MOVE_EFFECT_FLINCH, gBattlescriptCurrInstr, EFFECT_PRIMARY);
             effect++;
         }
-				else if (SearchTraits(battlerTraits, ABILITY_UNNERVE)
+		    else if (SearchTraits(battlerTraits, ABILITY_UNNERVE)
          && IsBattlerAlive(gBattlerTarget)
          && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
          && RandomChance(RNG_STENCH, 1, 15)
@@ -13141,6 +13141,8 @@ u32 GetTotalAccuracy(u32 battlerAtk, u32 battlerDef, u32 move)
             calc = (calc * 50) / 100; // 1.5 tangled feet loss
     if (SearchTraits(battlerTraits, ABILITY_TELEPATHY))
             calc = (calc * 90) / 100; // 1.1 telepathy loss
+	  if (SearchTraits(battlerTraits, ABILITY_SPEED_BOOST) && CompareStat(battlerDef, STAT_SPEED, MAX_STAT_STAGE, CMP_EQUAL))
+			      calc = (calc * 90) / 100; // 1.1 speed boost loss
 
     // Attacker's ally's ability
     u32 atkAlly = BATTLE_PARTNER(battlerAtk);
