@@ -7312,6 +7312,13 @@ bool32 CanSetNonVolatileStatus(u32 battlerAtk, u32 battlerDef, enum MoveEffect e
             abilityAffected = TRUE;
             battleScript = BattleScript_ImmunityProtected;
         }
+				else if (gAiLogicData->aiCalcInProgress ? SearchTraits(AIBattlerTraits, ABILITY_DAMP) : SearchTraits(battlerTraits, ABILITY_DAMP))
+        {
+            gLastUsedAbility = abilityDef = ABILITY_DAMP;
+            PushTraitStack(battlerDef, ABILITY_DAMP);
+            abilityAffected = TRUE;
+            battleScript = BattleScript_ImmunityProtected;
+        }
         else if (gAiLogicData->aiCalcInProgress ? SearchTraits(AIBattlerTraits, ABILITY_THERMAL_EXCHANGE) : SearchTraits(battlerTraits, ABILITY_THERMAL_EXCHANGE))
         {
             gLastUsedAbility = abilityDef = ABILITY_THERMAL_EXCHANGE;
@@ -10218,6 +10225,11 @@ static inline uq4_12_t GetDefenderAbilitiesModifier(struct DamageContext *ctx)
     if (SearchTraits(battlerTraits, ABILITY_SHELL_ARMOR) && IsBattlerAtMaxHp(ctx->battlerDef))
     {
         RecordAbilityBattle(ctx->battlerAtk, ABILITY_SHELL_ARMOR);
+        modifier = uq4_12_multiply(modifier, UQ_4_12(0.5));
+    }
+		if (SearchTraits(battlerTraits, ABILITY_DAMP) && gSideStatuses[GetBattlerSide(BATTLE_OPPOSITE(ctx->battlerDef))] & SIDE_STATUS_SWAMP)
+    {
+        RecordAbilityBattle(ctx->battlerAtk, ABILITY_DAMP);
         modifier = uq4_12_multiply(modifier, UQ_4_12(0.5));
     }
     if (SearchTraits(battlerTraits, ABILITY_FILTER) && ctx->typeEffectivenessModifier >= UQ_4_12(2.0))
