@@ -3708,13 +3708,13 @@ bool32 CanAbilityBlockMove(u32 battlerAtk, u32 battlerDef, u32 move, enum Functi
             battleScriptBlocksMove = BattleScript_GoodAsGoldActivates;
         }
     }
-    else if (SearchTraits(battlerTraits, ABILITY_INNER_FOCUS)
+    else if (SearchTraits(battlerTraits, ABILITY_OBLIVIOUS)
      && IsBattleMoveStatus(move))
     {
         if (!(GetBattlerMoveTargetType(battlerAtk, move) & (MOVE_TARGET_OPPONENTS_FIELD | MOVE_TARGET_ALL_BATTLERS)))
         {
-            abilityDef = ABILITY_INNER_FOCUS;
-            PushTraitStack(battlerDef, ABILITY_INNER_FOCUS);
+            abilityDef = ABILITY_OBLIVIOUS;
+            PushTraitStack(battlerDef, ABILITY_OBLIVIOUS);
             battleScriptBlocksMove = BattleScript_GoodAsGoldActivates;
         }
     }
