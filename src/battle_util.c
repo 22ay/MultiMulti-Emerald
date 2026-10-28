@@ -6474,6 +6474,19 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             BattleScriptExecute(BattleScript_ExtraMoveActivates);
             effect++;
         }
+				else if (SearchTraits(battlerTraits, VOLT_ABSORB)
+				&& IsBattlerAlive(gBattlerTarget)
+				&& !IsBattlerAtMaxHp(gBatllerAttacker)
+				&& !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+				&& IsBattlerTurnDamaged(gBattlerTarget)
+				&& IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_ELECTRIC)
+				&& !gBattleMons[battler].volatiles.healBlock)
+				{
+					  PushTraitStack(battler, ABILITY_VOLT_ABSORB);
+					  BattleScriptExecute(BattleScript_VoltAbsorbDrain);
+						SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 4);
+					  effect++;
+				}
     break;
     case ABILITYEFFECT_MOVE_END_OTHER: // Abilities that activate on *another* battler's moveend: Dancer, Soul-Heart, Receiver, Symbiosis
         if (SearchTraits(battlerTraits, ABILITY_DANCER)
@@ -8748,6 +8761,9 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
 
     if ((SearchTraits(battlerTraits, ABILITY_ARCANA) || SearchTraits(battlerTraits, ABILITY_DOWN_RANGE)) && IsBattleMoveSpecial(move))
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.2));
+				
+		if (SearchTraits(battlerTraits, ABILITY_VOLT_ABSORB) && IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_ELECTRIC))
+		    modifier = uq4_12_multiply(modifier, UQ_4_12(2.0));
 
     if (SearchTraits(battlerTraits, ABILITY_FLARE_BOOST) && gBattleMons[battlerAtk].status1 & STATUS1_BURN && IsBattleMoveSpecial(move))
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.5));
