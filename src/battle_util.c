@@ -13195,6 +13195,8 @@ u32 GetTotalAccuracy(u32 battlerAtk, u32 battlerDef, u32 move)
             calc = (calc * 90) / 100; // 1.1 telepathy loss
 	  if (SearchTraits(battlerTraits, ABILITY_SPEED_BOOST) && CompareStat(battlerDef, STAT_SPEED, MAX_STAT_STAGE, CMP_EQUAL))
 			      calc = (calc * 90) / 100; // 1.1 speed boost loss
+		if (SearchTraits(battlerTraits, ABILITY_COMPOUND_EYES))
+		        calc = (calc * 90) / 100; // 1.1 compound eyes loss
 
     // Attacker's ally's ability
     u32 atkAlly = BATTLE_PARTNER(battlerAtk);
