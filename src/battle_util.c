@@ -10888,7 +10888,8 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
     }
 
     if (((SearchTraits(battlerTraits, ABILITY_WONDER_GUARD) && modifier <= UQ_4_12(1.0))
-        || (SearchTraits(battlerTraits, ABILITY_TELEPATHY) && ctx->battlerDef == BATTLE_PARTNER(ctx->battlerAtk)))
+        || (SearchTraits(battlerTraits, ABILITY_TELEPATHY) && ctx->battlerDef == BATTLE_PARTNER(ctx->battlerAtk))
+				|| (SearchTraits(battlerTraits, ABILITY_IMMUNITY) && ctx->moveType == TYPE_POISON))
         && GetMovePower(ctx->move) != 0)
     {
         modifier = UQ_4_12(0.0);
