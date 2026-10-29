@@ -6305,6 +6305,21 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             SetMoveEffect(gBattlerAttacker, gBattlerTarget, MOVE_EFFECT_FLINCH, gBattlescriptCurrInstr, EFFECT_PRIMARY);
             effect++;
         }
+				else if (SearchTraits(battlerTraits, ABILITY_SPEED_BOOST)
+				 && IsBattlerAlive(gBattlerTarget)
+				 && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+				 && IsBattlerTurnDamaged(gBattlerTarget)
+				 && CompareStat(gBattlerAttacker, STAT_SPEED, MAX_STAT_STAGE, CMP_EQUAL)
+				 && !gSpecialStatuses[battler].extraMoveUsed)
+				 {
+					  gSpecialStatuses[battler].extraMoveUsed = TRUE;
+					  gBattlerAttacker = gBattlerAbility = battler;
+					  gCalledMove = gCurrentMove;
+					  gBattlerTarget = gBattleStruct->moveTarget[battler];
+            PushTraitStack(battler, ABILITY_SPEED_BOOST);
+            BattleScriptExecute(BattleScript_ExtraMoveActivates);
+            effect++;
+				 }
         else if (SearchTraits(battlerTraits, ABILITY_OVERGROW)
         && IsBattlerAlive(gBattlerTarget)
         && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
@@ -13193,8 +13208,6 @@ u32 GetTotalAccuracy(u32 battlerAtk, u32 battlerDef, u32 move)
             calc = (calc * 50) / 100; // 1.5 tangled feet loss
     if (SearchTraits(battlerTraits, ABILITY_TELEPATHY))
             calc = (calc * 90) / 100; // 1.1 telepathy loss
-	  if (SearchTraits(battlerTraits, ABILITY_SPEED_BOOST) && CompareStat(battlerDef, STAT_SPEED, MAX_STAT_STAGE, CMP_EQUAL))
-			      calc = (calc * 90) / 100; // 1.1 speed boost loss
 		if (SearchTraits(battlerTraits, ABILITY_COMPOUND_EYES))
 		        calc = (calc * 90) / 100; // 1.1 compound eyes loss
 
