@@ -8911,6 +8911,13 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
 
     if (SearchTraits(battlerTraits, ABILITY_HEART_BREAKER) && (gBattleMons[battlerDef].volatiles.infatuation))
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.5));
+				
+		if (SearchTraits(battlerTraits, ABILITY_INSOMNIA) && moveType == TYPE_PSYCHIC)
+		    {
+					modifier = uq4_12_multiply(modifier, UQ_4_12(2.0));
+					gBattleMons[battlerAtk].volatiles.infiniteConfusion = TRUE;
+					//Don´t know if I can apply volatile here; will debug later
+				}
 
     // field abilities
     if ((IsAbilityOnField(ABILITY_DARK_AURA) && moveType == TYPE_DARK)
@@ -10232,6 +10239,7 @@ static inline uq4_12_t GetCollisionCourseElectroDriftModifier(u32 move, uq4_12_t
 static inline uq4_12_t GetAttackerAbilitiesModifier(u32 battlerAtk, uq4_12_t typeEffectivenessModifier, bool32 isCrit, enum Ability abilityAtk)
 {
     enum Ability battlerTraits[MAX_MON_TRAITS];
+		enum Type moveType = GetBattleMoveType(gCurrentMove);
     STORE_BATTLER_TRAITS(battlerAtk);
 
     if (SearchTraits(battlerTraits, ABILITY_NEUROFORCE)
@@ -10248,7 +10256,12 @@ static inline uq4_12_t GetAttackerAbilitiesModifier(u32 battlerAtk, uq4_12_t typ
 
     if (SearchTraits(battlerTraits, ABILITY_NORMALIZE)
      && typeEffectivenessModifier <= UQ_4_12(0.5))
-        return UQ_4_12(2.0);
+        return UQ_4_12(2.0); //Don´t need type check because all moves under Normalize are Normal type
+				
+		if (SearchTraits(battlerTraits, ABILITY_INSOMNIA)
+		 && moveType == TYPE_PSYCHIC
+		 && typeEffectivenessModifier <= UQ_4_12(0.5))
+		    return UQ_4_12(2.0);
 
     return UQ_4_12(1.0);
 }
