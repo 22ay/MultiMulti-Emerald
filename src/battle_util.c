@@ -6489,6 +6489,27 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             BattleScriptExecute(BattleScript_ExtraMoveActivates);
             effect++;
         }
+				else if (SearchTraits(battlerTraits, ABILITY_OWN_TEMPO)
+				&& IsBattlerAlive(gBattlerTarget)
+        && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+        && (IsDanceMove(move) || IsSoundMove(move))
+        && !gSpecialStatuses[battler].extraMoveUsed)
+				{
+					  gSpecialStatuses[battler].extraMoveUsed = TRUE;
+						gBattlerAttacker = gBattlerAbility = battler;
+						if (IsDanceMove(gCurrentMove))
+						{
+							 gCalledMove = gCurrentMove;
+						}
+						else if (IsSoundMove(gCurrentMove))
+						{
+							 gCalledMove = gCurrentMove;
+						}
+						gBattlerTarget = gBattleStruct->moveTarget[battler];
+            PushTraitStack(battler, ABILITY_OWN_TEMPO);
+            BattleScriptExecute(BattleScript_ExtraMoveActivates);
+            effect++;
+				}
 				else if (SearchTraits(battlerTraits, ABILITY_VOLT_ABSORB)
 				&& IsBattlerAlive(gBattlerTarget)
 				&& !IsBattlerAtMaxHp(gBatllerAttacker)
