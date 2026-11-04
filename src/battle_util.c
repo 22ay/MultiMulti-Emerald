@@ -6489,7 +6489,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             BattleScriptExecute(BattleScript_ExtraMoveActivates);
             effect++;
         }
-				else if (SearchTraits(battlerTraits, VOLT_ABSORB)
+				else if (SearchTraits(battlerTraits, ABILITY_VOLT_ABSORB)
 				&& IsBattlerAlive(gBattlerTarget)
 				&& !IsBattlerAtMaxHp(gBatllerAttacker)
 				&& !gProtectStructs[gBattlerAttacker].confusionSelfDmg
@@ -6502,7 +6502,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 						SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 4);
 					  effect++;
 				}
-				else if (SearchTraits(battlerTraits, WATER_ABSORB)
+				else if (SearchTraits(battlerTraits, ABILITY_WATER_ABSORB)
 				&& IsBattlerAlive(gBattlerTarget)
 				&& !IsBattlerAtMaxHp(gBatllerAttacker)
 				&& !gProtectStructs[gBattlerAttacker].confusionSelfDmg
@@ -6513,6 +6513,16 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 					  PushTraitStack(battler, ABILITY_WATER_ABSORB);
 					  BattleScriptExecute(BattleScript_VoltAbsorbDrain);
 						SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 4);
+					  effect++;
+				}
+				else if (SearchTraits(battlerTraits, ABILITY_FLASH_FIRE)
+				&& IsBattlerAlive(gBattlerTarget)
+				&& !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+				&& IsBattlerTurnDamaged(gBattlerTarget)
+				&& IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_FIRE)
+				&& !gDisableStructs[battlerAtk].flashFireBoosted)
+				{
+					  gDisableStructs[battlerAtk].flashFireBoosted = TRUE;
 					  effect++;
 				}
     break;
@@ -9401,7 +9411,8 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.3));
 
     if (SearchTraits(battlerTraits, ABILITY_FLASH_FIRE)
-     && moveType == TYPE_FIRE && gDisableStructs[battlerAtk].flashFireBoosted)
+     && moveType == TYPE_FIRE 
+		 && (gDisableStructs[battlerAtk].flashFireBoosted || (gSideStatuses[GetBattlerSide(battlerDef)] & SIDE_STATUS_SEA_OF_FIRE)))
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
 
     if (SearchTraits(battlerTraits, ABILITY_SWARM)
