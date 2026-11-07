@@ -7018,6 +7018,12 @@ u32 IsAbilityPreventingEscape(u32 battler)
             gDisplayAbility = ABILITY_MAGNET_PULL;
             return battlerDef + 1;
         }
+				if (BattlerHasTrait(batterDef, ABILITY_SUCTION_CUPS) && IsBattlerTurnDamaged(battler)
+				&& !CanBattlerAvoidContactEffects(gBattlerAttacker, gBattlerTarget, move))
+				{
+					  gDisplayAbility = ABILITY_SUCTION_CUPS;
+						return battlerDef + 1;
+				}
     }
 
     return 0;
@@ -8824,7 +8830,7 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
 		if (SearchTraits(battlerTraits, ABILITY_VOLT_ABSORB) && IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_ELECTRIC))
 		    modifier = uq4_12_multiply(modifier, UQ_4_12(2.0));
 				
-		if (SearchTraits(battlerTraits, ABILITY_WATER_ABSORB) && IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_WATER))
+		if ((SearchTraits(battlerTraits, ABILITY_WATER_ABSORB) || SearchTraits(battlerTraits, ABILITY_SUCTION_CUPS)) && IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_WATER))
 		    modifier = uq4_12_multiply(modifier, UQ_4_12(2.0));
 
     if (SearchTraits(battlerTraits, ABILITY_FLARE_BOOST) && gBattleMons[battlerAtk].status1 & STATUS1_BURN && IsBattleMoveSpecial(move))
