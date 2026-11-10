@@ -6305,6 +6305,45 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             SetMoveEffect(gBattlerAttacker, gBattlerTarget, MOVE_EFFECT_FLINCH, gBattlescriptCurrInstr, EFFECT_PRIMARY);
             effect++;
         }
+				else if (SearchTraits(battlerTraits, ABILITY_INTIMIDATE)
+				 && IsBattlerAlive(gBattlerTarget)
+				 && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+				 && IsBattlerTurnDamaged(gBattlerTarget)
+				 && CompareStat(gBattlerTarget, STAT_ATK, MIN_STAT_STAGE, CMP_GREATER_THAN)
+				 && !IsBattlerAtMaxHp(gBattlerTarget))
+				{
+					  SetMoveEffect(gBattlerAttacker, gBattlerTarget, MOVE_EFFECT_ATK_MINUS_1, gBattlescriptCurrInstr, EFFECT_PRIMARY);
+					  effect++;
+				}
+				else if (SearchTraits(battlerTraits, ABILITY_HORRIFY)
+				 && IsBattlerAlive(gBattlerTarget)
+				 && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+				 && IsBattlerTurnDamaged(gBattlerTarget)
+				 && CompareStat(gBattlerTarget, STAT_SPATK, MIN_STAT_STAGE, CMP_GREATER_THAN)
+				 && !IsBattlerAtMaxHp(gBattlerTarget))
+				{
+					  SetMoveEffect(gBattlerAttacker, gBattlerTarget, MOVE_EFFECT_SP_ATK_MINUS_1, gBattlescriptCurrInstr, EFFECT_PRIMARY);
+					  effect++;
+				}
+				else if (SearchTraits(battlerTraits, ABILITY_PRESSURE)
+				 && IsBattlerAlive(gBattlerTarget)
+				 && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+				 && IsBattlerTurnDamaged(gBattlerTarget)
+				 && CompareStat(gBattlerTarget, STAT_SPATK, MIN_STAT_STAGE, CMP_GREATER_THAN)
+				 && CompareStat(gBattlerTarget, STAT_ATK, MIN_STAT_STAGE, CMP_GREATER_THAN)
+				 && !IsBattlerAtMaxHp(gBattlerTarget))
+				{
+					if (IsBattleMovePhysical(gCurrentMove))
+					{
+					  SetMoveEffect(gBattlerAttacker, gBattlerTarget, MOVE_EFFECT_ATK_MINUS_1, gBattlescriptCurrInstr, EFFECT_PRIMARY);
+					  effect++;
+					}
+					else 
+					{
+						SetMoveEffect(gBattlerAttacker, gBattlerTarget, MOVE_EFFECT_SP_ATK_MINUS_1, gBattlescriptCurrInstr, EFFECT_PRIMARY);
+						effect++;
+					}
+				}
 				else if (SearchTraits(battlerTraits, ABILITY_SPEED_BOOST)
 				 && IsBattlerAlive(gBattlerTarget)
 				 && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
