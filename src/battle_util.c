@@ -4938,6 +4938,16 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             PREPARE_TYPE_BUFFER(gBattleTextBuff2, gBattleMons[battler].types[2]);
             effect += CommonSwitchInAbilities(battler, ABILITY_METALLIC, traitCheck, BattleScript_BattlerAddedTheType);
         }
+				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_SHADOW_TAG)) && !gSpecislStatuses[battler].switchInTraitDone[traitCheck - 1]
+				&& !gSpecialStatuses[battler].extraMoveUsed)
+				{
+					  gSpecialStatuses[battler].extraMoveUsed = TRUE;
+					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
+						gBattlerAttacker = gBattlerAbility = battler;
+						gCalledMove = MOVE_SHADOW_SNEAK;
+						gBattlerTarget = BATTLE_OPPOSITE(battler);
+						effect += CommonSwitchInAbilities(battler, ABILITY_SHADOW_TAG, traitCheck, BattleScript_ExtraMoveActivates);
+				}
        break;
     case ABILITYEFFECT_ENDTURN:
         if (IsBattlerAlive(battler))
