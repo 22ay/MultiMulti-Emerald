@@ -6421,6 +6421,22 @@ static bool32 HandleMoveEndAbilityBlock(u32 battlerAtk, u32 battlerDef, u32 move
             }
         }
     }
+		if (SearchTraits(battlerTraits, ABILITY_FLASH_FIRE))
+		{
+			  if (IsBattlerAlive(battlerAtk) && !NoAliveMonsForEitherParty())
+				{
+					  numMonsFainted = NumFaintedBattlersByAttacker(battlerAtk);
+						
+						if (numMonsFainted && !gDisableStructs[battlerAtk].flashFireBoosted)
+						{
+							  gDisableStructs[battlerAtk].flashFireBoosted = TRUE;
+								gLastUsedAbility = ABILITY_FLASH_FIRE;
+								PushTraitStack(battlerAtk, ABILITY_FLASH_FIRE);
+								BattleScriptCall(BattleScript_FlashFireBoostOnFaint);
+								effect = TRUE;
+						}
+				}
+		}
     if (SearchTraits(battlerTraits, ABILITY_BATTLE_BOND))
     {
         if (IsBattlerAlive(battlerAtk)

@@ -7770,6 +7770,13 @@ BattleScript_FlashFireBoost::
 	printfromtable gFlashFireStringIds
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_MoveEnd
+	
+BattleScript_FlashFireBoostOnFaint::
+	pause B_WAIT_TIME_SHORT
+	call BattleScript_AbilityPopUp
+	printfromtable gFlashFireStringIds
+	waitmessage B_WAIT_TIME_LONG
+	return
 
 BattleScript_AbilityPreventsPhasingOut::
 	call BattleScript_AbilityPreventsPhasingOutRet

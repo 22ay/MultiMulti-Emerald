@@ -6567,6 +6567,8 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 				&& IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_ELECTRIC)
 				&& !gBattleMons[battler].volatiles.healBlock)
 				{
+					  gBattlerAttacker = battler;
+						gBattlerTarget = gBattleStruct->moveTarget[battler];
 					  PushTraitStack(battler, ABILITY_VOLT_ABSORB);
 					  BattleScriptExecute(BattleScript_VoltAbsorbDrain);
 						SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 4);
@@ -6580,19 +6582,11 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 				&& IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_WATER)
 				&& !gBattleMons[battler].volatiles.healBlock)
 				{
+					  gBattlerAttacker = battler;
+						gBattlerTarget = gBattleStruct->moveTarget[battler];
 					  PushTraitStack(battler, ABILITY_WATER_ABSORB);
 					  BattleScriptExecute(BattleScript_VoltAbsorbDrain);
 						SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 4);
-					  effect++;
-				}
-				else if (SearchTraits(battlerTraits, ABILITY_FLASH_FIRE)
-				&& IsBattlerAlive(gBattlerTarget)
-				&& !gProtectStructs[gBattlerAttacker].confusionSelfDmg
-				&& IsBattlerTurnDamaged(gBattlerTarget)
-				&& IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_FIRE)
-				&& !gDisableStructs[battlerAtk].flashFireBoosted)
-				{
-					  gDisableStructs[battlerAtk].flashFireBoosted = TRUE;
 					  effect++;
 				}
     break;
@@ -9487,9 +9481,13 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.3));
 
     if (SearchTraits(battlerTraits, ABILITY_FLASH_FIRE)
-     && moveType == TYPE_FIRE 
-		 && (gDisableStructs[battlerAtk].flashFireBoosted || (gSideStatuses[GetBattlerSide(battlerDef)] & SIDE_STATUS_SEA_OF_FIRE)))
-        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
+     && moveType == TYPE_FIRE)
+		 {
+		    if ((gDisableStructs[battlerAtk].flashFireBoosted || (gSideStatuses[GetBattlerSide(battlerDef)] & SIDE_STATUS_SEA_OF_FIRE)))
+          modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
+				else if ((gDisableStructs[battlerAtk].flashFireBoosted && (gSideStatuses[GetBattlerSide(battlerDef)] & SIDE_STATUS_SEA_OF_FIRE)))
+				  modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(2.5));
+		 }
 
     if (SearchTraits(battlerTraits, ABILITY_SWARM)
      && moveType == TYPE_BUG && gBattleMons[battlerAtk].hp <= (gBattleMons[battlerAtk].maxHP / 2))
