@@ -6642,6 +6642,18 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 						SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 4);
 					  effect++;
 				}
+				if (SearchTraits(battlerTraits, ABILITY_SYNCHRONIZE)
+         && !(gBattleStruct->moveResultFlags[gBattlerTarget] & MOVE_RESULT_NO_EFFECT)
+         && IsBattlerAlive(gBattlerTarget)
+         && IsBattlerAlive(gBattlerAttacker))
+         {
+					  // New Synchronize also makes Pokemon receive the damage it deals
+            // Prevent new Synchronize effect if Future Sight user is currently not on field
+						SetPassiveDamageAmount(gBattlerAttacker, gBattleStruct->moveDamage[gBattlerTarget]);
+            PushTraitStack(battler, ABILITY_SYNCHRONIZE);
+            BattleScriptCall(BattleScript_InnardsOutDmg);
+            effect++;
+        }
 				s32 extraDamage = 0;
 				else if (SearchTraits(battlerTraits, ABILITY_ROUGH_SKIN) //offensive version
          && IsBattlerAlive(gBattlerTarget)
