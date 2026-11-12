@@ -5695,6 +5695,21 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
                 effect++;
             }
         }
+				if (SearchTraits(battlerTraits, ABILITY_SYNCHRONIZE)
+         && !(gBattleStruct->moveResultFlags[gBattlerTarget] & MOVE_RESULT_NO_EFFECT)
+         && IsBattlerAlive(gBattlerTarget)
+         && IsBattlerAlive(gBattlerAttacker))
+         {
+					  // New Synchronize returns the damage dealt
+            // Prevent new Synchronize effect if Future Sight user is currently not on field
+            if (!IsFutureSightAttackerInParty(gBattlerAttacker, gBattlerTarget, gCurrentMove))
+            {
+                returnDamage += (gBattleStruct->moveDamage[gBattlerTarget]);
+                PushTraitStack(battler, ABILITY_SYNCHRONIZE);
+                BattleScriptCall(BattleScript_InnardsOutDmg);
+                effect++;
+            }
+        }
         if (SearchTraits(battlerTraits, ABILITY_AFTERMATH)
          && !(gBattleStruct->moveResultFlags[gBattlerTarget] & MOVE_RESULT_NO_EFFECT)
          && !IsBattlerAlive(gBattlerTarget)

@@ -6491,6 +6491,8 @@ BattleScript_AftermathDmg::
 	pause B_WAIT_TIME_SHORT
 	call BattleScript_AbilityPopUpScripting
 	jumpifability BS_ATTACKER, ABILITY_MAGIC_GUARD, BattleScript_AftermathDmgRet
+	jumpifability BS_ATTACKER, ABILITY_INDOMITABLE, BattleScript_AftermathDmgRet
+	jumpifability BS_ATTACKER, ABILITY_THICK_FAT, BattleScript_AftermathDmgRet
 	healthbarupdate BS_ATTACKER, PASSIVE_HP_UPDATE
 	datahpupdate BS_ATTACKER, PASSIVE_HP_UPDATE
 	printstring STRINGID_AFTERMATHDMG
@@ -6503,6 +6505,8 @@ BattleScript_InnardsOutDmg::
 	pause B_WAIT_TIME_SHORT
 	call BattleScript_AbilityPopUpScripting
 	jumpifability BS_ATTACKER, ABILITY_MAGIC_GUARD, BattleScript_InnardsOutDmgRet
+	jumpifability BS_ATTACKER, ABILITY_INDOMITABLE, BattleScript_InnardsOutDmgRet
+	jumpifability BS_ATTACKER, ABILITY_THICK_FAT, BattleScript_InnardsOutDmgRet
 	healthbarupdate BS_ATTACKER, PASSIVE_HP_UPDATE
 	datahpupdate BS_ATTACKER, PASSIVE_HP_UPDATE
 	printstring STRINGID_AFTERMATHDMG
