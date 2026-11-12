@@ -6589,6 +6589,23 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 						SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 4);
 					  effect++;
 				}
+				s32 extraDamage = 0;
+				else if (SearchTraits(battlerTraits, ABILITY_ROUGH_SKIN) //offensive version
+         && IsBattlerAlive(gBattlerTarget)
+         && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+         && IsBattlerTurnDamaged(gBattlerTarget)
+         && !CanBattlerAvoidContactEffects(gBattlerAttacker, gBattlerTarget, move))
+        {
+            extraDamage += (GetNonDynamaxMaxHP(gBattlerTarget) / (B_ROUGH_SKIN_DMG >= GEN_4 ? 8 : 16));
+            gLastUsedAbility = ABILITY_ROUGH_SKIN;
+            PushTraitStack(battler, ABILITY_ROUGH_SKIN);
+            BattleScriptCall(BattleScript_RoughSkinActivates);
+            effect++;
+        }
+				if (extraDamage > 0)
+        {
+            SetPassiveDamageAmount(gBattlerTarget, extraDamage); // Set combined extra damage of offensive versions of Rough Skin and Iron Barbs
+        }
     break;
     case ABILITYEFFECT_MOVE_END_OTHER: // Abilities that activate on *another* battler's moveend: Dancer, Soul-Heart, Receiver, Symbiosis
         if (SearchTraits(battlerTraits, ABILITY_DANCER)
