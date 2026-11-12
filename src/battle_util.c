@@ -9675,13 +9675,6 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
         if (ctx->updateFlags)
             RecordAbilityBattle(battlerDef, ABILITY_PURIFYING_SALT);
     }
-    if (BattlerHasTrait(battlerDef, ABILITY_IMMUNITY)
-     && moveType == TYPE_POISON)
-    {
-        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(0.5));
-        if (ctx->updateFlags)
-            RecordAbilityBattle(battlerDef, ABILITY_IMMUNITY);
-    }
     if (BattlerHasTrait(battlerDef, ABILITY_DAZZLING)
      && moveType == TYPE_DARK)
     {
@@ -11043,6 +11036,8 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
                 gLastUsedAbility = ABILITY_WONDER_GUARD;
             else if(SearchTraits(battlerTraits, ABILITY_TELEPATHY))
                 gLastUsedAbility = ABILITY_TELEPATHY;
+						else if (SearchTraits(battlerTraits, ABILITY_IMMUNITY))
+						    gLastUsedAbility = ABILITY_IMMUNITY;
             gBattleStruct->moveResultFlags[ctx->battlerDef] |= MOVE_RESULT_MISSED;
             gLastLandedMoves[ctx->battlerDef] = 0;
             gBattleStruct->missStringId[ctx->battlerDef] = B_MSG_AVOIDED_DMG;
