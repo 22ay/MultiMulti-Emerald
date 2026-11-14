@@ -4938,7 +4938,14 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             PREPARE_TYPE_BUFFER(gBattleTextBuff2, gBattleMons[battler].types[2]);
             effect += CommonSwitchInAbilities(battler, ABILITY_METALLIC, traitCheck, BattleScript_BattlerAddedTheType);
         }
-				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_SHADOW_TAG)) && !gSpecislStatuses[battler].switchInTraitDone[traitCheck - 1]
+				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_LIGHTNING_ROD)) && !gSpecialStatuses[battler].switchinTraitDone[traitCheck - 1]
+				&& !gBattleMons[battler].volatiles.charge 
+				&& (GetAttackerWeather(battler, GetWeather()) & B_WEATHER_RAIN || GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN))
+				{
+					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
+					  effect += CommonSwitchInAbilities(battler, ABILITY_LIGHTNING_ROD, traitCheck, BattleScript_LightningRodCharge);
+				}
+				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_SHADOW_TAG)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
 				&& !gSpecialStatuses[battler].extraMoveUsed)
 				{
 					  gSpecialStatuses[battler].extraMoveUsed = TRUE;
