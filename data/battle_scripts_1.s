@@ -7793,6 +7793,13 @@ BattleScript_FlashFireBoostOnFaint::
 	printfromtable gFlashFireStringIds
 	waitmessage B_WAIT_TIME_LONG
 	return
+	
+BattleScript_LightningRodOnFaint::
+	pause B_WAIT_TIME_SHORT
+	call BattleScript_AbilityPopUp
+	printstring STRINGID_PKMNCHARGINGPOWER
+	waitmessage B_WAIT_TIME_LONG
+	return
 
 BattleScript_AbilityPreventsPhasingOut::
 	call BattleScript_AbilityPreventsPhasingOutRet
