@@ -9314,13 +9314,6 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
     // target's abilities
     STORE_BATTLER_TRAITS(ctx->battlerDef);
 
-    if(SearchTraits(battlerTraits, ABILITY_HEATPROOF)
-     && moveType == TYPE_FIRE)
-    {
-        modifier = uq4_12_multiply(modifier, UQ_4_12(0.5));
-        if (ctx->updateFlags)
-            RecordAbilityBattle(battlerDef, ABILITY_HEATPROOF);
-    }
     if(SearchTraits(battlerTraits, ABILITY_WATER_BUBBLE)
      && moveType == TYPE_FIRE)
     {
@@ -11272,7 +11265,8 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
 
     if (((SearchTraits(battlerTraits, ABILITY_WONDER_GUARD) && modifier <= UQ_4_12(1.0))
         || (SearchTraits(battlerTraits, ABILITY_TELEPATHY) && ctx->battlerDef == BATTLE_PARTNER(ctx->battlerAtk))
-				|| (SearchTraits(battlerTraits, ABILITY_IMMUNITY) && ctx->moveType == TYPE_POISON))
+				|| (SearchTraits(battlerTraits, ABILITY_IMMUNITY) && ctx->moveType == TYPE_POISON)
+				|| (SearchTraits(battlerTraits, ABILITY_HEATPROOF) && ctx->moveType == TYPE_FIRE))
         && GetMovePower(ctx->move) != 0)
     {
         modifier = UQ_4_12(0.0);
@@ -11284,6 +11278,8 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
                 gLastUsedAbility = ABILITY_TELEPATHY;
 						else if (SearchTraits(battlerTraits, ABILITY_IMMUNITY))
 						    gLastUsedAbility = ABILITY_IMMUNITY;
+						else if (SearchTraits(battlerTraits, ABILITY_HEATPROOF))
+						    gLastUsedAbility = ABILITY_HEATPROOF;
             gBattleStruct->moveResultFlags[ctx->battlerDef] |= MOVE_RESULT_MISSED;
             gLastLandedMoves[ctx->battlerDef] = 0;
             gBattleStruct->missStringId[ctx->battlerDef] = B_MSG_AVOIDED_DMG;
