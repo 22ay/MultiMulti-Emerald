@@ -3198,6 +3198,15 @@ BattleScript_EffectFocusEnergy::
 	printfromtable gFocusEnergyUsedStringIds
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_MoveEnd
+	
+BattleScript_InnerFocusSwitchIn::
+	jumpifvolatile BS_ATTACKER, VOLATILE_DRAGON_CHEER, BattleScript_ButItFailed
+	jumpifvolatile BS_ATTACKER, VOLATILE_FOCUS_ENERGY, BattleScript_ButItFailed
+	call BattleScript_AbilityPopUp
+	setfocusenergy BS_BATTLER_0
+	printfromtable gFocusEnergyUsedStringIds
+	waitmessage B_WAIT_TIME_LONG
+	return
 
 BattleScript_EffectConfuse::
 	attackcanceler
@@ -4356,6 +4365,7 @@ BattleScript_MementoTargetProtectEnd:
 BattleScript_EffectFocusPunch::
 	attackcanceler
 	jumpifnodamage BattleScript_HitFromAccCheck
+	jumpifability BS_ATTACKER, ABILITY_INNER_FOCUS, BattleScript_HitFromAccCheck
 	printstring STRINGID_PKMNLOSTFOCUS
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_MoveEnd

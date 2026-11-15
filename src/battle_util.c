@@ -4938,6 +4938,11 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             PREPARE_TYPE_BUFFER(gBattleTextBuff2, gBattleMons[battler].types[2]);
             effect += CommonSwitchInAbilities(battler, ABILITY_METALLIC, traitCheck, BattleScript_BattlerAddedTheType);
         }
+				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_INNER_FOCUS)) && !gSpecialStatuses[battler].switchinTraitDone[traitCheck - 1])
+				{
+					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
+					  effect += CommonSwitchInAbilities(battler, ABILITY_INNER_FOCUS, traitCheck, BattleScript_EffectFocusEnergy);
+				}
 				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_LIGHTNING_ROD)) && !gSpecialStatuses[battler].switchinTraitDone[traitCheck - 1]
 				&& !gBattleMons[battler].volatiles.charge 
 				&& (GetAttackerWeather(battler, GetWeather()) & B_WEATHER_RAIN || GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN))
@@ -8625,7 +8630,10 @@ static inline u32 CalcMoveBasePower(struct DamageContext *ctx)
     this interaction does not happen, and the move called uses its normal base power */
 
     if ((gSpecialStatuses[battlerAtk].extraMoveUsed == TRUE) && !BattlerHasHeldItemEffect(battlerAtk, HOLD_EFFECT_AGILE_FEATHER, TRUE))
-        return 50; 
+        return 50;
+			
+		if (BattlerHasTrait(battlerTraits, ABILITY_INNER_FOCUS) && (move == MOVE_FOCUS_PUNCH || move == MOVE_FOCUS_BLAST))
+	      return 160; //Inner Focus boosts base power of Focus Blast and Punch to 160	
         
     if (GetActiveGimmick(battlerAtk) == GIMMICK_Z_MOVE)
         return GetZMovePower(gCurrentMove);
@@ -13320,6 +13328,12 @@ bool32 CanMoveSkipAccuracyCalc(u32 battlerAtk, u32 battlerDef, u32 move, enum Fu
     {
         effect = TRUE;
     }
+		// Focus Blast and Focus Punch do not miss if mon has Inner Focus
+		else if (BattlerHasTrait(battlerAtk, ABILITY_INNER_FOCUS)
+		&& (move == MOVE_FOCUS_BLAST || move == MOVE_FOCUS_PUNCH))
+		{
+			  effect = TRUE;
+		}
     // If the attacker has the ability No Guard and they aren't targeting a Pokemon involved in a Sky Drop with the move Sky Drop, move hits.
     else if (BattlerHasTrait(battlerAtk, ABILITY_NO_GUARD)
           && gBattleMons[battlerDef].volatiles.semiInvulnerable != STATE_COMMANDER
