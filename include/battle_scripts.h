@@ -837,6 +837,7 @@ extern const u8 BattleScript_EffectTailwind[];
 extern const u8 BattleScript_TryZephyrWindPower_Loop[];
 extern const u8 BattleScript_EffectEmbargo[];
 extern const u8 BattleScript_EffectAquaRing[];
+extern const u8 BattleScript_WaterVeilSwitchIn[];
 extern const u8 BattleScript_EffectTrickRoom[];
 extern const u8 BattleScript_EffectWonderRoom[];
 extern const u8 BattleScript_EffectMagicRoom[];

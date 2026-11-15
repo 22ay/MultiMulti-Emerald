@@ -4940,13 +4940,21 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
         }
 				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_INNER_FOCUS)) && !gSpecialStatuses[battler].switchinTraitDone[traitCheck - 1])
 				{
+					  gBattlerAttacker = battler;
 					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
-					  effect += CommonSwitchInAbilities(battler, ABILITY_INNER_FOCUS, traitCheck, BattleScript_EffectFocusEnergy);
+					  effect += CommonSwitchInAbilities(battler, ABILITY_INNER_FOCUS, traitCheck, BattleScript_InnerFocusSwitchIn);
+				}
+				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_WATER_VEIL)) && !gSpecialStatuses[battler].switchinTraitDone[traitCheck - 1])
+				{
+					  gBattlerAttacker = battler;
+					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
+					  effect += CommonSwitchInAbilities(battler, ABILITY_WATER_VEIL, traitCheck, BattleScript_WaterVeilSwitchIn);
 				}
 				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_LIGHTNING_ROD)) && !gSpecialStatuses[battler].switchinTraitDone[traitCheck - 1]
 				&& !gBattleMons[battler].volatiles.charge 
 				&& (GetAttackerWeather(battler, GetWeather()) & B_WEATHER_RAIN || GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN))
 				{
+					  gBattlerAttacker = battler;
 					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
 					  effect += CommonSwitchInAbilities(battler, ABILITY_LIGHTNING_ROD, traitCheck, BattleScript_LightningRodCharge);
 				}

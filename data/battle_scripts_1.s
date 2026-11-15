@@ -2444,6 +2444,15 @@ BattleScript_EffectAquaRing::
 	printstring STRINGID_PKMNSURROUNDEDWITHVEILOFWATER
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_MoveEnd
+	
+BattleScript_WaterVeilSwitchIn::
+	jumpifvolatile BS_ATTACKER, VOLATILE_AQUA_RING, BattleScript_ButItFailed
+	copybyte gBattlerAbility, gBattlerAttacker
+	call BattleScript_AbilityPopUp
+	setvolatile BS_ATTACKER, VOLATILE_AQUA_RING
+	printstring STRINGID_PKMNSURROUNDEDWITHVEILOFWATER
+	waitmessage B_WAIT_TIME_LONG
+	end3
 
 BattleScript_EffectEmbargo::
 	attackcanceler
@@ -3202,11 +3211,12 @@ BattleScript_EffectFocusEnergy::
 BattleScript_InnerFocusSwitchIn::
 	jumpifvolatile BS_ATTACKER, VOLATILE_DRAGON_CHEER, BattleScript_ButItFailed
 	jumpifvolatile BS_ATTACKER, VOLATILE_FOCUS_ENERGY, BattleScript_ButItFailed
+	copybyte gBattlerAbility, gBattlerAttacker
 	call BattleScript_AbilityPopUp
-	setfocusenergy BS_BATTLER_0
+	setfocusenergy BS_ATTACKER
 	printfromtable gFocusEnergyUsedStringIds
 	waitmessage B_WAIT_TIME_LONG
-	return
+	end3
 
 BattleScript_EffectConfuse::
 	attackcanceler
@@ -4397,7 +4407,8 @@ BattleScript_EffectChargeString:
 	goto BattleScript_MoveEnd
 	
 BattleScript_LightningRodCharge::
-	setvolatile BS_BATTLER_0, VOLATILE_CHARGE_TIMER, 2
+  copybyte gBattlerAbility, gBattlerAttacker
+	setvolatile BS_ATTACKER, VOLATILE_CHARGE_TIMER, 2
 	setstatchanger STAT_SPDEF, 1, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_LightningRodChargeString
 	jumpifbyte CMP_EQUAL, cMULTISTRING_CHOOSER, B_MSG_STAT_WONT_CHANGE, BattleScript_EffectChargeString
