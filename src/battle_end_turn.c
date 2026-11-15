@@ -1446,7 +1446,9 @@ static bool32 HandleEndTurnThirdEventBlock(u32 battler)
          || SearchTraits(battlerTraits, ABILITY_MOODY)
          || SearchTraits(battlerTraits, ABILITY_PICKUP)
          || SearchTraits(battlerTraits, ABILITY_REGENERATOR)
-         || SearchTraits(battlerTraits, ABILITY_SPEED_BOOST))
+         || SearchTraits(battlerTraits, ABILITY_SPEED_BOOST)
+				 || SearchTraits(battlerTraits, ABILITY_LIGHTNING_ROD)
+				 || SearchTraits(battlerTraits, ABILITY_MOTOR_DRIVE))
             if (AbilityBattleEffects(ABILITYEFFECT_ENDTURN, battler, 0, MOVE_NONE))
                 effect = TRUE;
 
@@ -1462,7 +1464,9 @@ static bool32 HandleEndTurnThirdEventBlock(u32 battler)
          || SearchTraits(battlerTraits, ABILITY_MOODY)
          || SearchTraits(battlerTraits, ABILITY_PICKUP)
          || SearchTraits(battlerTraits, ABILITY_REGENERATOR)
-         || SearchTraits(battlerTraits, ABILITY_SPEED_BOOST))
+         || SearchTraits(battlerTraits, ABILITY_SPEED_BOOST)
+				 || SearchTraits(battlerTraits, ABILITY_LIGHTNING_ROD)
+				 || SearchTraits(battlerTraits, ABILITY_MOTOR_DRIVE))
             effect = TRUE; // Set effect again outside above loop
         break;
     }
