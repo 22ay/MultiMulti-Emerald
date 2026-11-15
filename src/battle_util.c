@@ -4955,6 +4955,18 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 						gBattlerTarget = BATTLE_OPPOSITE(battler);
 						effect += CommonSwitchInAbilities(battler, ABILITY_SHADOW_TAG, traitCheck, BattleScript_ExtraMoveActivates);
 				}
+				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_ILLUMINATE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
+				&& !gSpecialStatuses[battler].extraMoveUsed
+				&& !GetBattlerPartyState(gBattlerTarget)->onlyOnce)
+				{
+					  GetBattlerPartyState(gBattlerTarget)->onlyOnce = TRUE;
+					  gSpecialStatuses[battler].extraMoveUsed = TRUE;
+					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
+						gBattlerAttacker = gBattlerAbility = battler;
+						gCalledMove = MOVE_FLASH; //TODO: Make Flash stronger, since it will only be called once
+						gBattlerTarget = BATTLE_OPPOSITE(battler);
+						effect += CommonSwitchInAbilities(battler, ABILITY_ILLUMINATE, traitCheck, BattleScript_ExtraMoveActivates);
+				}
        break;
     case ABILITYEFFECT_ENDTURN:
         if (IsBattlerAlive(battler))
