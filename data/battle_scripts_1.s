@@ -8440,6 +8440,14 @@ BattleScript_CuteCharmActivates::
 	waitmessage B_WAIT_TIME_LONG
 	call BattleScript_TryDestinyKnotTarget
 	return
+	
+BattleScript_CuteCharmActivatesOnTarget::
+	call BattleScript_AbilityPopUp
+	volatileanimation BS_TARGET, VOLATILE_INFATUATION
+	printstring STRINGID_PKMNSXINFATUATEDY
+	waitmessage B_WAIT_TIME_LONG
+	call BattleScript_TryDestinyKnotTarget
+	return
 
 BattleScript_GooeyActivates::
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ONLY_CHECKING, BattleScript_GooeyActivatesRet
