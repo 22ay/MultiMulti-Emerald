@@ -9696,7 +9696,8 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
 		 }
 		 
 		 if (SearchTraits(battlerTraits, ABILITY_LIGHTNING_ROD)
-		 && gBattleMons[battlerAtk].volatiles.charge)
+		 && gBattleMons[battlerAtk].volatiles.charge
+		 && IsBattleMoveSpecial(move))
 			  modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
 
     if (SearchTraits(battlerTraits, ABILITY_SWARM)
