@@ -7279,6 +7279,12 @@ u32 IsAbilityPreventingEscape(u32 battler)
 					  gDisplayAbility = ABILITY_SUCTION_CUPS;
 						return battlerDef + 1;
 				}
+				if (BattlerHasTrait(batterDef, ABILITY_STICKY_HOLD) && IsBattlerTurnDamaged(battler)
+				&& !CanBattlerAvoidContactEffects(gBattlerAttacker, gBattlerTarget, move))
+				{
+					  gDisplayAbility = ABILITY_STICKY_HOLD;
+						return battlerDef + 1;
+				}
     }
 
     return 0;
