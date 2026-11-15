@@ -4960,6 +4960,14 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
 					  effect += CommonSwitchInAbilities(battler, ABILITY_LIGHTNING_ROD, traitCheck, BattleScript_LightningRodCharge);
 				}
+				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_MOTOR_DRIVE)) && !gSpecialStatuses[battler].switchinTraitDone[traitCheck - 1]
+				&& !gBattleMons[battler].volatiles.charge 
+				&& (GetAttackerWeather(battler, GetWeather()) & B_WEATHER_RAIN || GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN))
+				{
+					  gBattlerAttacker = battler;
+					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
+					  effect += CommonSwitchInAbilities(battler, ABILITY_MOTOR_DRIVE, traitCheck, BattleScript_LightningRodCharge);
+				}
 				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_SHADOW_TAG)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
 				&& !gSpecialStatuses[battler].extraMoveUsed)
 				{
@@ -5351,6 +5359,30 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
                 effect++;
                 break;
             }
+						else if ((traitCheck = SearchTraits(battlerTraits, ABILITY_LIGHTNING_ROD)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
+						&& gBattleMons[battler].volatiles.charge)
+						{
+							  gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1] = TRUE;
+								SaveBattlerAttacker(gBattlerAttacker);
+                SET_STATCHANGER(STAT_SPATK, 1, FALSE);
+                PushTraitStack(battler, ABILITY_LIGHTNING_ROD);
+                BattleScriptExecute(BattleScript_AttackerAbilityStatRaiseEnd2);
+                gBattleScripting.battler = battler;
+                effect++;
+                break;
+						}
+						else if ((traitCheck = SearchTraits(battlerTraits, ABILITY_MOTOR_DRIVE)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
+						&& gBattleMons[battler].volatiles.charge)
+						{
+							  gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1] = TRUE;
+								SaveBattlerAttacker(gBattlerAttacker);
+                SET_STATCHANGER(STAT_SPEED, 1, FALSE);
+                PushTraitStack(battler, ABILITY_MOTOR_DRIVE);
+                BattleScriptExecute(BattleScript_AttackerAbilityStatRaiseEnd2);
+                gBattleScripting.battler = battler;
+                effect++;
+                break;
+						}
             if ((traitCheck = SearchTraits(battlerTraits, ABILITY_SCHOOLING)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
              && gBattleMons[battler].level >= 20
              && TryBattleFormChange(battler, FORM_CHANGE_BATTLE_HP_PERCENT))

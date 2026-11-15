@@ -6437,22 +6437,6 @@ static bool32 HandleMoveEndAbilityBlock(u32 battlerAtk, u32 battlerDef, u32 move
 						}
 				}
 		}
-		if (SearchTraits(battlerTraits, ABILITY_LIGHTNING_ROD))
-		{
-			  if (IsBattlerAlive(battlerAtk) && !NoAliveMonsForEitherParty())
-				{
-					  numMonsFainted = NumFaintedBattlersByAttacker(battlerAtk);
-						
-						if (numMonsFainted && !gBattleMons[battlerAtk].volatiles.charge)
-						{
-							  gBattleMons[battlerAtk].volatiles.charge = TRUE;
-								gLastUsedAbility = ABILITY_LIGHTNING_ROD;
-								PushTraitStack(battlerAtk, ABILITY_LIGHTNING_ROD);
-								BattleScriptCall(BattleScript_LightningRodOnFaint);
-								effect = TRUE;
-						}
-				}
-		}
     if (SearchTraits(battlerTraits, ABILITY_BATTLE_BOND))
     {
         if (IsBattlerAlive(battlerAtk)
