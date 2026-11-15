@@ -6398,6 +6398,22 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             BattleScriptCall(BattleScript_AbilityStatusEffectAtk);
             effect++;
         }
+				else if (SearchTraits(battlerTraits, ABILITY_POISON_POINT)
+         && IsBattlerAlive(gBattlerTarget)
+         && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+         && CanBePoisoned(gBattlerAttacker, gBattlerTarget)
+         && !CanBattlerAvoidContactEffects(gBattlerAttacker, gBattlerTarget, move)
+				 && IsPiercingMove(move)
+         && IsBattlerTurnDamaged(gBattlerTarget))
+        {
+            gEffectBattler = gBattlerTarget;
+            gBattleScripting.battler = gBattlerAttacker;
+            gBattleScripting.moveEffect = MOVE_EFFECT_POISON;
+            gLastUsedAbility = ABILITY_POISON_POINT;
+            PushTraitStack(gBattlerAttacker, ABILITY_POISON_POINT);
+            BattleScriptCall(BattleScript_AbilityStatusEffectAtk);
+            effect++;
+        }
         else if (SearchTraits(battlerTraits, ABILITY_STENCH)
          && IsBattlerAlive(gBattlerTarget)
          && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
@@ -9025,6 +9041,10 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
     
     if (SearchTraits(battlerTraits, ABILITY_FIELD_SPECIALIST) && IsFieldMove(move))
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));
+				
+		if (SearchTraits(battlerTraits, ABILITY_POISON_POINT) && IsPiercingMove(move)
+		&& gBattleMons[battlerDef].status1 & STATUS1_PSN_ANY)
+        modifier = uq4_12_multiply(modifier, UQ_4_12(1.5));
 
     if (SearchTraits(battlerTraits, ABILITY_SHEER_FORCE) && MoveIsAffectedBySheerForce(move))
         {modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));}
