@@ -9614,6 +9614,9 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
     // pokemon with unaware ignore attack stat changes while taking damage
     if (BattlerHasTrait(battlerDef, ABILITY_UNAWARE))
         atkStage = DEFAULT_STAT_STAGE;
+		// mons with Keen Eye have the total accuracy stat added to their attacking stat
+		if (BattlerHasTrait(battlerAtk, ABILITY_KEEN_EYE))
+		    atkStat += GetTotalAccuracy(battlerAtk, battlerDef, move);
 
     atkStat *= gStatStageRatios[atkStage][0];
     atkStat /= gStatStageRatios[atkStage][1];
