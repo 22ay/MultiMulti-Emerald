@@ -1269,7 +1269,8 @@ bool32 IsLastMonToMove(u32 battler)
 bool32 ShouldDefiantCompetitiveActivate(u32 battler)
 {
     u32 side = GetBattlerSide(battler);
-    if (!BattlerHasTrait(battler, ABILITY_DEFIANT) && !BattlerHasTrait(battler, ABILITY_COMPETITIVE))
+    if (!BattlerHasTrait(battler, ABILITY_DEFIANT) && !BattlerHasTrait(battler, ABILITY_COMPETITIVE)
+		&& !BattlerHasTrait(battler, ABILITY_STEADFAST))
         return FALSE;
     // if an ally dropped the stats (except for Sticky Web), don't activate
     if (IsBattlerAlly(gSpecialStatuses[battler].changedStatsBattlerId, battler) && !gBattleScripting.stickyWebStatDrop)
@@ -1369,6 +1370,11 @@ void PrepareStringBattle(enum StringID stringId, u32 battler)
             PushTraitStack(gBattlerTarget, ABILITY_COMPETITIVE);
             SET_STATCHANGER(STAT_SPATK, 2, FALSE);
         }
+				if (SearchTraits(battlerTraits, ABILITY_STEADFAST))
+        {
+            PushTraitStack(gBattlerTarget, ABILITY_STEADFAST);
+            SET_STATCHANGER(STAT_SPEED, 2, FALSE);
+        }
     }
     // Check Defiant and Competitive when Contrary is present
     else if (stringId == STRINGID_DEFENDERSSTATFELL
@@ -1384,6 +1390,7 @@ void PrepareStringBattle(enum StringID stringId, u32 battler)
         // Competitive on its own
         if (SearchTraits(battlerTraits, ABILITY_COMPETITIVE)
          && !SearchTraits(battlerTraits, ABILITY_DEFIANT)
+				 && !SearchTraits(battlerTraits, ABILITY_STEADFAST)
          && gProtectStructs[gBattlerTarget].contraryCompetitive == FALSE)
         {
             if (CompareStat(gBattlerTarget, STAT_SPATK, MAX_STAT_STAGE, CMP_LESS_THAN))
@@ -1435,6 +1442,23 @@ void PrepareStringBattle(enum StringID stringId, u32 battler)
                         stringId = STRINGID_STATSWONTDECREASE;
                     }
                 }
+								if (SearchTraits(battlerTraits, ABILITY_STEADFAST)
+                && gProtectStructs[gBattlerTarget].contraryCompetitive == FALSE)
+                {
+                    if (CompareStat(gBattlerTarget, STAT_SPEED, MAX_STAT_STAGE, CMP_LESS_THAN))
+                    {
+                        gProtectStructs[gBattlerTarget].contraryCompetitive = TRUE;
+                        gBattlerAbility = gBattlerTarget;
+                        BattleScriptCall(BattleScript_AbilityRaisesDefenderStat);
+                        PushTraitStack(gBattlerTarget, ABILITY_STEADFAST);
+                        SET_STATCHANGER(STAT_SPEED, 2, FALSE);
+                    }
+                    else
+                    {
+                        gProtectStructs[gBattlerTarget].contraryCompetitive = TRUE;
+                        stringId = STRINGID_STATSWONTDECREASE;
+                    }
+                }
             }
         } // else if used because Contrary Defiant will already retrigger the loop, so this enforces only Defiant triggers and then only Competitive
         else if (SearchTraits(battlerTraits, ABILITY_COMPETITIVE)
@@ -1447,6 +1471,23 @@ void PrepareStringBattle(enum StringID stringId, u32 battler)
                 BattleScriptCall(BattleScript_AbilityRaisesDefenderStat);
                 PushTraitStack(gBattlerTarget, ABILITY_COMPETITIVE);
                 SET_STATCHANGER(STAT_SPATK, 2, FALSE);
+            }
+            else
+            {
+                gProtectStructs[gBattlerTarget].contraryCompetitive = TRUE;
+                stringId = STRINGID_STATSWONTDECREASE;
+            }
+        }
+				else if (SearchTraits(battlerTraits, ABILITY_STEADFAST)
+         && gProtectStructs[gBattlerTarget].contraryCompetitive == FALSE)
+        {
+            if (CompareStat(gBattlerTarget, STAT_SPEED, MAX_STAT_STAGE, CMP_LESS_THAN))
+            {
+                gProtectStructs[gBattlerTarget].contraryCompetitive = TRUE;
+                gBattlerAbility = gBattlerTarget;
+                BattleScriptCall(BattleScript_AbilityRaisesDefenderStat);
+                PushTraitStack(gBattlerTarget, ABILITY_STEADFAST);
+                SET_STATCHANGER(STAT_SPEED, 2, FALSE);
             }
             else
             {
@@ -9706,6 +9747,16 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
     if (SearchTraits(battlerTraits, ABILITY_DEFEATIST)
      && gBattleMons[battlerAtk].hp <= (gBattleMons[battlerAtk].maxHP / 2))
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(0.5));
+				
+		if (SearchTraits(battlerTraits, ABILITY_DEFIANT)
+     && gBattleMons[battlerAtk].hp <= (gBattleMons[battlerAtk].maxHP / 2)
+		 && IsBattleMovePhysical(move))
+        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
+				
+		if (SearchTraits(battlerTraits, ABILITY_COMPETITIVE)
+     && gBattleMons[battlerAtk].hp <= (gBattleMons[battlerAtk].maxHP / 2)
+		 && IsBattleMoveSpecial(move))
+        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
 
     if (SearchTraits(battlerTraits, ABILITY_RUTHLESS)
      && gBattleMons[battlerDef].hp <= (gBattleMons[battlerDef].maxHP / 2))

@@ -4865,6 +4865,10 @@ u32 GetBattlerTotalSpeedStat(u32 battler)
     if (SearchTraits(battlerTraits, ABILITY_ZEPHYR))
         speed += baseSpeed;
 				
+		if (SearchTraits(battlerTraits, ABILITY_STEADFAST)
+     && gBattleMons[battler].hp <= (gBattleMons[battler].maxHP / 2))
+        speed += baseSpeed / 2;
+				
 		if (SearchTraits(battlerTraits, ABILITY_TANGLED_FEET) && gBattleMons[battler].volatiles.confusionTurns)
 		    speed += baseSpeed / 2;
 
