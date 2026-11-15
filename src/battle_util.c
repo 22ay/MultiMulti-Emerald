@@ -10196,15 +10196,15 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
 		{
 			  modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.3));
 		}
-    if (SearchTraits(battlerTraits, ABILITY_MAGMA_ARMOR))
+    if (SearchTraits(battlerTraits, ABILITY_MAGMA_ARMOR) && !usesDefStat)
+    {
+        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.3));
+    }
+    if (SearchTraits(battlerTraits, ABILITY_STEADFAST)) //TODO: remove this later
     {
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.2));
     }
-    if (SearchTraits(battlerTraits, ABILITY_STEADFAST))
-    {
-        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.2));
-    }
-    if (SearchTraits(battlerTraits, ABILITY_ANTICIPATION))
+    if (SearchTraits(battlerTraits, ABILITY_ANTICIPATION)) //TODO: remove this later
     {
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.2));
     }
