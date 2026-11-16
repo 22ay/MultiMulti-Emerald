@@ -4041,6 +4041,10 @@ void SetMoveEffect(u32 battler, u32 effectBattler, enum MoveEffect moveEffect, c
             gBattlescriptCurrInstr = BattleScript_MoveEffectDeepCut;
         }
         break;
+		case MOVE_EFFECT_OHKO:
+		    BattleScriptPush(battleScript);
+        gBattlescriptCurrInstr = BattleScript_EffectOHKO;
+				break;
     case MOVE_EFFECT_RAISE_TEAM_ATTACK:
         if (!NoAliveMonsForEitherParty())
         {

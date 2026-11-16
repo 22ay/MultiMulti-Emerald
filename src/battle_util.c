@@ -6573,6 +6573,18 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             BattleScriptExecute(BattleScript_ExtraMoveActivates);
             effect++;
 				 }
+				else if (SearchTraits(battlerTraits, ABILITY_SNIPER)
+				 && IsBattlerAlive(gBattlerTarget)
+				 && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+				 && IsBattlerTurnDamaged(gBattlerTarget)
+				 && CompareStat(gBattlerAttacker, STAT_ACC, MAX_STAT_STAGE, CMP_EQUAL)
+				 && !GetBattlerPartyState(gBattlerTarget)->onlyOnce)
+				 {
+					  //Once max accuracy stages are hit, Sniper OHKOs a mon once; debug when you have the time
+					  GetBattlerPartyState(gBattlerTarget)->onlyOnce = TRUE;
+					  SetMoveEffect(gBattlerAttacker, gBattlerTarget, MOVE_EFFECT_OHKO, gBattlescriptCurrInstr, EFFECT_PRIMARY);
+            effect++;
+				 }
         else if (SearchTraits(battlerTraits, ABILITY_OVERGROW)
         && IsBattlerAlive(gBattlerTarget)
         && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
