@@ -11918,26 +11918,11 @@ static void Cmd_tryKO(void)
     }
     else if (B_AFFECTION_MECHANICS == TRUE && IsOnPlayerSide(gBattlerTarget) && affectionScore >= AFFECTION_THREE_HEARTS)
     {
-        // Block affection endurance if Destiny Bond is active 
-        if (gBattleStruct->tryDestinyBond == TRUE) 
-        { 
-            // Do nothing — skip affection endurance 
-        } 
-        // Block if Endure, Sturdy, Focus Sash, or Focus Band already apply 
-        else if (gSpecialStatuses[gBattlerTarget].enduredDamage == TRUE 
-            || GetBattlerAbility(gBattlerTarget) == ABILITY_STURDY 
-            || BattlerHasHeldItemEffect(gBattlerTarget, HOLD_EFFECT_FOCUS_SASH, TRUE)) 
-        { 
-            // Do nothing — skip affection endurance 
-        } 
-        else
-        {
-
         if ((affectionScore == AFFECTION_FIVE_HEARTS && rand < 15)
          || (affectionScore == AFFECTION_FOUR_HEARTS && rand < 10)
-         || (affectionScore == AFFECTION_THREE_HEARTS && rand < 5))
-            endured = AFFECTION_ENDURED;
-        }    
+         || (affectionScore == AFFECTION_THREE_HEARTS && rand < 5)
+				 && !gBattleStruct->tryDestinyBond) //If the mon is trying to faint, we do not want affection proccing
+            endured = AFFECTION_ENDURED;   
     }
 
     if (BattlerHasTrait(gBattlerTarget, ABILITY_STURDY))
