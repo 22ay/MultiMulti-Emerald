@@ -7182,6 +7182,8 @@ bool32 HasMoldBreakerTypeAbility(u32 battler)
         foundAbility = ABILITY_MOLD_BREAKER;
     else if ((SearchTraits(battlerTraits, ABILITY_MYCELIUM_MIGHT)) && IsBattleMoveStatus(gCurrentMove))
         foundAbility = ABILITY_MYCELIUM_MIGHT;
+		else if (SearchTraits(battlerTraits, ABILITY_NO_GUARD))
+		    foundAbility = ABILITY_NO_GUARD;
     
     if (foundAbility != ABILITY_NONE)
     {
@@ -10673,6 +10675,9 @@ static inline uq4_12_t GetAttackerAbilitiesModifier(u32 battlerAtk, uq4_12_t typ
     if (SearchTraits(battlerTraits, ABILITY_SNIPER)
      && isCrit)
         return UQ_4_12(1.5);
+				
+		if (SearchTraits(battlerTraits, ABILITY_NO_GUARD))
+        return UQ_4_12(1.5);
 
     if (SearchTraits(battlerTraits, ABILITY_TINTED_LENS)
      && typeEffectivenessModifier <= UQ_4_12(0.5))
@@ -10710,6 +10715,11 @@ static inline uq4_12_t GetDefenderAbilitiesModifier(struct DamageContext *ctx)
     {
         RecordAbilityBattle(ctx->battlerAtk, ABILITY_SHELL_ARMOR);
         modifier = uq4_12_multiply(modifier, UQ_4_12(0.5));
+    }
+		if (SearchTraits(battlerTraits, ABILITY_NO_GUARD))
+    {
+        RecordAbilityBattle(ctx->battlerAtk, ABILITY_NO_GUARD);
+        modifier = uq4_12_multiply(modifier, UQ_4_12(1.5));
     }
 		if (SearchTraits(battlerTraits, ABILITY_DAMP) && gSideStatuses[GetBattlerSide(BATTLE_OPPOSITE(ctx->battlerDef))] & SIDE_STATUS_SWAMP)
     {
