@@ -71,6 +71,7 @@ static bool32 IsOpposingSideEmpty(u32 battler);
 static void ResetParadoxWeatherStat(u32 battler);
 static void ResetParadoxTerrainStat(u32 battler);
 static bool32 CanBattlerFormChange(u32 battler, enum FormChanges method);
+static bool32 CanHitWeakestDefense(u32 battler);
 
 // Submoves
 static u32 GetMirrorMoveMove(void);
@@ -4496,25 +4497,21 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_DOWNLOAD)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1])
         {
+					  //Download now checks which attacking stat is higher, then raises that stat
             enum Stat statId;
-            u32 opposingBattler;
-            u32 opposingDef = 0, opposingSpDef = 0;
-
-            opposingBattler = BATTLE_OPPOSITE(battler);
-            for (i = 0; i < 2; opposingBattler ^= BIT_FLANK, i++)
-            {
-                if (IsBattlerAlive(opposingBattler))
+            u32 atkCheck = 0, spAtkCheck = 0;
+   
+                if (IsBattlerAlive(battler))
                 {
-                    opposingDef += gBattleMons[opposingBattler].defense
-                                * gStatStageRatios[gBattleMons[opposingBattler].statStages[STAT_DEF]][0]
-                                / gStatStageRatios[gBattleMons[opposingBattler].statStages[STAT_DEF]][1];
-                    opposingSpDef += gBattleMons[opposingBattler].spDefense
-                                  * gStatStageRatios[gBattleMons[opposingBattler].statStages[STAT_SPDEF]][0]
-                                  / gStatStageRatios[gBattleMons[opposingBattler].statStages[STAT_SPDEF]][1];
+                    atkCheck += gBattleMons[battler].attack
+                                * gStatStageRatios[gBattleMons[battler].statStages[STAT_ATK]][0]
+                                / gStatStageRatios[gBattleMons[battler].statStages[STAT_ATK]][1];
+                    spAtkCheck += gBattleMons[battler].spAttack
+                                  * gStatStageRatios[gBattleMons[battler].statStages[STAT_SPATK]][0]
+                                  / gStatStageRatios[gBattleMons[battler].statStages[STAT_SPATK]][1];
                 }
-            }
 
-            if (opposingDef < opposingSpDef)
+            if (spAtkCheck < atkCheck)
                 statId = STAT_ATK;
             else
                 statId = STAT_SPATK;
@@ -9999,6 +9996,14 @@ static bool32 CanEvolve(u32 species)
     return FALSE;
 }
 
+static bool32 CanHitWeakestDefense(u32 battler)
+{
+	  if (BattlerHasTrait(battler, ABILITY_DOWNLOAD))
+	      return TRUE;
+			
+	  return FALSE;
+}
+
 static inline u32 CalcDefenseStat(struct DamageContext *ctx)
 {
     bool32 usesDefStat;
@@ -10006,9 +10011,12 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
     u32 defStat, def, spDef;
     uq4_12_t modifier;
     u32 battlerDef = ctx->battlerDef;
+		u32 battlerAtk = ctx->battlerAtk
     u32 move = ctx->move;
     enum BattleMoveEffects moveEffect = GetMoveEffect(move);
     enum Ability battlerTraits[MAX_MON_TRAITS];
+		u32 physDef = 0; //Used for CanHitWeakestDefense
+		u32 specDef = 0;
 
     u32 defStatCheck = gBattleMons[battlerDef].defense;
     defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
@@ -10020,7 +10028,7 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
     spDefStatCheck *= gStatStageRatios[defStage][0];
     spDefStatCheck /= gStatStageRatios[defStage][1];
     
-    u8  highestDefenseStat = STAT_DEF;
+    u8 highestDefenseStat = STAT_DEF;
 
     def = gBattleMons[battlerDef].defense;
     spDef = gBattleMons[battlerDef].spDefense;
@@ -10028,7 +10036,7 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
     if (spDefStatCheck > defStatCheck)
         highestDefenseStat = STAT_SPDEF;
 
-    if (BattlerHasTrait(battlerDef, ABILITY_EQUIPOISE))
+    if (BattlerHasTrait(battlerDef, ABILITY_EQUIPOISE)) //Equipoise will always use higher defense to defend, ignoring Psyshock effect or CanHitWeakestDefense
     {
         if (highestDefenseStat == STAT_DEF)
         {
@@ -10086,12 +10094,14 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
                 defStat = gBattleMons[battlerDef].spDefense + (gBattleMons[battlerDef].speed * 0.5);
                 usesDefStat = FALSE;
                 defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
+								physDef = defStat;
             }
             else
             {
                 defStat = gBattleMons[battlerDef].defense + (gBattleMons[battlerDef].speed * 0.5);
                 usesDefStat = TRUE;
                 defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
+								physDef = defStat;
             }
         }
         else
@@ -10101,12 +10111,14 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
                 defStat = gBattleMons[battlerDef].defense + (gBattleMons[battlerDef].speed * 0.5);
                 usesDefStat = TRUE;
                 defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
+								specDef = defStat;
             }
             else
             {
                 defStat = gBattleMons[battlerDef].spDefense + (gBattleMons[battlerDef].speed * 0.5);
                 usesDefStat = FALSE;
                 defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
+								specDef = defStat;
             }
         }
     }
@@ -10117,12 +10129,14 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
             defStat = gBattleMons[battlerDef].attack;
             usesDefStat = TRUE;
             defStage = gBattleMons[battlerDef].statStages[STAT_ATK];
+						physDef = defStat;
         }
         else
         {
             defStat = gBattleMons[battlerDef].spDefense;
             usesDefStat = FALSE;
             defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
+						specDef = defStat;
         }
     }
     else if (BattlerHasTrait(battlerDef, ABILITY_BRAWNY))
@@ -10134,12 +10148,14 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
                 defStat = gBattleMons[battlerDef].spDefense + (gBattleMons[battlerDef].attack * 0.5);
                 usesDefStat = FALSE;
                 defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
+								physDef = defStat;
             }
             else
             {
                 defStat = gBattleMons[battlerDef].defense + (gBattleMons[battlerDef].attack * 0.5);
                 usesDefStat = TRUE;
                 defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
+								physDef = defStat;
             }
         }
         else
@@ -10149,12 +10165,14 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
                 defStat = gBattleMons[battlerDef].defense;
                 usesDefStat = TRUE;
                 defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
+								specDef = defStat;
             }
             else
             {
                 defStat = gBattleMons[battlerDef].spDefense;
                 usesDefStat = FALSE;
                 defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
+								specDef = defStat;
             }
         }
     }
@@ -10165,12 +10183,14 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
             defStat = gBattleMons[battlerDef].defense;
             usesDefStat = TRUE;
             defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
+						physDef = defStat;
         }
         else
         {
             defStat = gBattleMons[battlerDef].spAttack;
             usesDefStat = FALSE;
             defStage = gBattleMons[battlerDef].statStages[STAT_SPATK];
+						specDef = defStat;
         }
     }
     else if (BattlerHasTrait(battlerDef, ABILITY_OUTRANGED))
@@ -10182,12 +10202,14 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
                 defStat = gBattleMons[battlerDef].spDefense;
                 usesDefStat = FALSE;
                 defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
+								physDef = defStat;
             }
             else
             {
                 defStat = gBattleMons[battlerDef].defense;
                 usesDefStat = TRUE;
                 defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
+								physDef = defStat;
             }
         }
         else
@@ -10197,12 +10219,14 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
                 defStat = gBattleMons[battlerDef].defense + (gBattleMons[battlerDef].spAttack * 0.5);
                 usesDefStat = TRUE;
                 defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
+								specDef = defStat;
             }
             else
             {
                 defStat = gBattleMons[battlerDef].spDefense + (gBattleMons[battlerDef].spAttack * 0.5);
                 usesDefStat = FALSE;
                 defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
+								specDef = defStat;
             }
         }
     }
@@ -10212,11 +10236,13 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
         {
             defStat = spDef;
             usesDefStat = FALSE;
+						physDef = defStat;
         }
         else
         {
             defStat = def;
             usesDefStat = TRUE;
+						physDef = defStat;
         }
         defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
     }
@@ -10226,11 +10252,13 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
         {
             defStat = def;
             usesDefStat = TRUE;
+						specDef = defStat;
         }
         else
         {
             defStat = spDef;
             usesDefStat = FALSE;
+						specDef = defStat;
         }
         defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
     }
@@ -10239,7 +10267,14 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
     if (B_EXPLOSION_DEFENSE < GEN_5 && (moveEffect == EFFECT_EXPLOSION
                                      || moveEffect == EFFECT_MISTY_EXPLOSION))
         defStat /= 2;
-
+    // If CanHitWeakestDefense returns TRUE, the attacker will hit the defender's weaker defense
+		if (CanHitWeakestDefense(battlerAtk))
+		{
+			  if (physDef >= specDef)
+				    defStat = specDef;
+				else
+				    defStat = physDef;
+		}
     // critical hits ignore positive stat changes
     if (ctx->isCrit && defStage > DEFAULT_STAT_STAGE)
         defStage = DEFAULT_STAT_STAGE;
