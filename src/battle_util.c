@@ -10942,7 +10942,7 @@ static inline s32 DoMoveDamageCalcVars(struct DamageContext *ctx)
     DAMAGE_APPLY_MODIFIER(GetWeatherDamageModifier(ctx));
     DAMAGE_APPLY_MODIFIER(GetCriticalModifier(ctx->isCrit));
     DAMAGE_APPLY_MODIFIER(GetGlaiveRushModifier(ctx->battlerDef));
-    DAMAGE_APPLY_MODIFIER(GetParalysisOrSleepModifier(ctx));
+    DAMAGE_APPLY_MODIFIER(GetParalysisOrPoisonModifier(ctx));
 
     if (ctx->randomFactor)
     {
