@@ -10279,14 +10279,6 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
     if (B_EXPLOSION_DEFENSE < GEN_5 && (moveEffect == EFFECT_EXPLOSION
                                      || moveEffect == EFFECT_MISTY_EXPLOSION))
         defStat /= 2;
-    // If CanHitWeakestDefense returns TRUE, the attacker will hit the defender's weaker defense
-		if (CanHitWeakestDefense(battlerAtk))
-		{
-			  if (physDef >= specDef)
-				    defStat = specDef;
-				else
-				    defStat = physDef;
-		}
     // critical hits ignore positive stat changes
     if (ctx->isCrit && defStage > DEFAULT_STAT_STAGE)
         defStage = DEFAULT_STAT_STAGE;
@@ -10299,6 +10291,15 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
 
     defStat *= gStatStageRatios[defStage][0];
     defStat /= gStatStageRatios[defStage][1];
+		
+		// If CanHitWeakestDefense returns TRUE, the attacker will hit the defender's weaker defense
+		if (CanHitWeakestDefense(battlerAtk))
+		{
+			  if (physDef >= specDef)
+				    defStat = specDef;
+				else
+				    defStat = physDef;
+		}
 
     // apply defense stat modifiers
     modifier = UQ_4_12(1.0);
@@ -10449,7 +10450,7 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
     }
     if (SearchItemSlots(battlerItems, HOLD_EFFECT_STRONG_BAND))
     {
-        gBattleMons[battlerDef].volatiles.glaiveRush = TRUE;
+        gBattleMons[battlerDef].volatiles.glaiveRush = TRUE; //TODO: This belongs in item switch in activation.
     }
 
     // sandstorm sp.def boost for rock types
@@ -10553,16 +10554,20 @@ static inline uq4_12_t GetBurnOrFrostBiteModifier(struct DamageContext *ctx)
     return UQ_4_12(1.0);
 }
 
-/*Paralysis and Sleep have been changed. Paralysis no longer paralyzes, but
-quarters speed and doubles special damage received. Sleep is now always 3
-turns (similar to Rest), but doubles physical damage received. If the Pokemon 
-has Comatose, the sleep debuff does not apply*/
-static inline uq4_12_t GetParalysisOrSleepModifier(struct DamageContext *ctx)
+/*Paralysis and Poison have been changed. Paralysis no longer paralyzes, but
+quarters speed and doubles special damage received. Poison doubles physical damage received. If the Pokemon 
+has Guts, Toxic Boost, Poison Heal, Quick Feet, or Marvel Scale, the Poison debuff does not apply*/
+static inline uq4_12_t GetParalysisOrPoisonModifier(struct DamageContext *ctx)
 {
-    if (gBattleMons[ctx->battlerDef].status1 & STATUS1_SLEEP
-        && IsBattleMovePhysical(ctx->move) && !BattlerHasTrait(ctx->battlerDef, ABILITY_COMATOSE))
+    if (gBattleMons[ctx->battlerDef].status1 & STATUS1_PSN_ANY
+        && IsBattleMovePhysical(ctx->move) 
+				&& !BattlerHasTrait(ctx->battlerDef, ABILITY_GUTS)
+				&& !BattlerHasTrait(ctx->battlerDef, ABILITY_TOXIC_BOOST)
+				&& !BattlerHasTrait(ctx->battlerDef, ABILITY_POISON_HEAL)
+				&& !BattlerHasTrait(ctx->battlerDef, ABILITY_QUICK_FEET)
+				&& !BattlerHasTrait(ctx->battlerDef, ABILITY_MARVEL_SCALE))
         return UQ_4_12(2.0);
-    if (gBattleMons[ctx->battlerDef].status1 & STATUS1_PARALYSIS
+    else if (gBattleMons[ctx->battlerDef].status1 & STATUS1_PARALYSIS
         && IsBattleMoveSpecial(ctx->move))
         return UQ_4_12(2.0);
     return UQ_4_12(1.0);
