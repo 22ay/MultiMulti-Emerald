@@ -10968,6 +10968,9 @@ static inline s32 DoMoveDamageCalcVars(struct DamageContext *ctx)
 
     if (ctx->randomFactor)
     {
+			if (BattlerHasTrait(ctx->battlerAtk, ABILITY_SUPER_LUCK))
+			  dmg *= DMG_ROLL_PERCENT_HI; //Super Luck guarantees highest roll for attacker
+			else
         dmg *= DMG_ROLL_PERCENT_HI - RandomUniform(RNG_DAMAGE_MODIFIER, 0, DMG_ROLL_PERCENT_HI - DMG_ROLL_PERCENT_LO);
         dmg /= 100;
     }
@@ -11097,6 +11100,9 @@ static inline s32 DoFutureSightAttackDamageCalcVars(struct DamageContext *ctx)
 
     if (ctx->randomFactor)
     {
+			if (BattlerHasTrait(ctx->battlerAtk, ABILITY_SUPER_LUCK))
+			  dmg *= DMG_ROLL_PERCENT_HI;
+			else
         dmg *= DMG_ROLL_PERCENT_HI - RandomUniform(RNG_DAMAGE_MODIFIER, 0, DMG_ROLL_PERCENT_HI - DMG_ROLL_PERCENT_LO);
         dmg /= 100;
     }
@@ -13668,6 +13674,8 @@ u32 GetTotalAccuracy(u32 battlerAtk, u32 battlerDef, u32 move)
         calc = (calc * 110) / 100; // 1.1 victory star boost
     if (SearchTraits(battlerTraits, ABILITY_HUSTLE))
         calc = (calc * 80) / 100; // 1.2 hustle loss
+		if (SearchTraits(battlerTraits, ABILITY_SUPER_LUCK))
+		    calc = (calc * 105) / 100; //1.05 super luck boost
 
     // Target's ability
     STORE_BATTLER_TRAITS(battlerDef);
