@@ -4999,6 +4999,7 @@ s32 GetSignaturePriority(u32 species, u32 move)
 s32 GetBattleMovePriority(u32 battler, u32 move)
 {
     s32 priority = 0;
+		u32 basePower = CalcMoveBasePower(ctx);
     enum Ability battlerTraits[MAX_MON_TRAITS];
     STORE_BATTLER_TRAITS(battler);
 
@@ -5034,6 +5035,11 @@ s32 GetBattleMovePriority(u32 battler, u32 move)
     {
         priority++;
     }
+		if (SearchTraits(battlerTraits, ABILITY_TECHNICIAN)
+		&& basePower <= 30)
+		{
+			  priority++;
+		}
     if (SearchTraits(battlerTraits, ABILITY_NATURE_SOUL)
           && (GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_GRASSY_TERRAIN)
           && GetMoveType(move) == TYPE_GRASS)

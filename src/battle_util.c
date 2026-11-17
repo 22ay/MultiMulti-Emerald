@@ -10380,7 +10380,7 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
     }
     if (SearchTraits(battlerTraits, ABILITY_STALL))
     {
-        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.3));
+        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.4));
     }
     if (SearchTraits(battlerTraits, ABILITY_HEAVY_METAL))
     {
