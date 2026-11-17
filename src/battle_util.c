@@ -7212,7 +7212,7 @@ static inline bool32 CanBlockAbility(u32 battlerAtk, u32 battlerDef, enum Abilit
     if (ability == ABILITY_NONE)
         ability = gBattleMons[battlerAtk].ability;
 
-    if (!BattlerHasTrait(battlerDef, ABILITY_UNAWARE) || hasAbilityShield || ignoreMoldBreaker || battlerDef == battlerAtk)
+    if (!BattlerHasTrait(battlerDef, ABILITY_UNAWARE) || !BattlerHasTrait(battlerDef, ABILITY_TRUANT) || hasAbilityShield || ignoreMoldBreaker || battlerDef == battlerAtk)
         return FALSE;
 
     return gAbilitiesInfo[ability].blockable;
