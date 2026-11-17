@@ -7205,6 +7205,19 @@ static inline bool32 CanBreakThroughAbility(u32 battlerAtk, u32 battlerDef, enum
     return gBattleStruct->moldBreakerActive && gAbilitiesInfo[ability].breakable;
 }
 
+/* Flip CanBreakThroughAbility logic to create defensive variations of Mold Breaker, starting with Unaware.
+TODO: Add new blockable check to offensive abilities. Debug later */
+static inline bool32 CanBlockAbility(u32 battlerAtk, u32 battlerDef, enum Ability ability, u32 hasAbilityShield, u32 ignoreMoldBreaker)
+{
+    if (ability == ABILITY_NONE)
+        ability = gBattleMons[battlerAtk].ability;
+
+    if (!BattlerHasTrait(battlerDef, ABILITY_UNAWARE) || hasAbilityShield || ignoreMoldBreaker || battlerDef == battlerAtk)
+        return FALSE;
+
+    return gAbilitiesInfo[ability].blockable;
+}
+
 u32 GetBattlerAbilityNoAbilityShield(u32 battler)
 {
     return GetBattlerAbilityInternal(battler, FALSE, TRUE);
@@ -7249,6 +7262,9 @@ u32 GetBattlerAbilityInternal(u32 battler, u32 ignoreMoldBreaker, u32 noAbilityS
 
     if (CanBreakThroughAbility(gBattlerAttacker, battler, ABILITY_NONE, hasAbilityShield, ignoreMoldBreaker))
         return ABILITY_NONE;
+				
+		if (CanBlockAbility(battler, gBattlerTarget, ABILITY_NONE, hasAbilityShield, ignoreMoldBreaker))
+		    return ABILITY_NONE;
 
     return gBattleMons[battler].ability;
 }
@@ -14072,6 +14088,11 @@ enum Ability GetBattlerTrait(u8 battlerId, u8 traitNum, u32 ignoreMoldBreaker)
           && !ignoreMoldBreaker
           && CanBreakThroughAbility(gBattlerAttacker, battlerId, ability, hasAbilityShield, FALSE))
                 return ABILITY_NONE;
+								
+				 if (battlerId != gBattlerTarget
+          && !ignoreMoldBreaker
+          && CanBlockAbility(battlerId, gBattlerTarget, ability, hasAbilityShield, FALSE))
+                return ABILITY_NONE;
         
         return ability;
     }
@@ -14089,6 +14110,10 @@ u8 BattlerHasInnate(u8 battlerId, enum Ability ability)
     //Check for Mold Breaker type negation
     if (battlerId != gBattlerAttacker
      && CanBreakThroughAbility(gBattlerAttacker, battlerId, ability, FALSE, FALSE))
+        return 0;
+				
+		if (battlerId != gBattlerTarget
+     && CanBlockAbility(battlerId, gBattlerTarget, ability, FALSE, FALSE))
         return 0;
 
     for (u8 i = 0; i < MAX_MON_INNATES; i++)
