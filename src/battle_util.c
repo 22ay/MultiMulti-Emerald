@@ -5028,6 +5028,17 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 						gBattlerTarget = BATTLE_OPPOSITE(battler);
 						effect += CommonSwitchInAbilities(battler, ABILITY_ILLUMINATE, traitCheck, BattleScript_ExtraMoveActivates);
 				}
+				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_AFTERMATH)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
+				&& gBattleMons[battler].hp <= (gBattleMons[battler].maxHP / 4)
+				&& !gSpecialStatuses[battler].extraMoveUsed)
+				{
+					  gSpecialStatuses[battler].extraMoveUsed = TRUE;
+					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
+						gBattlerAttacker = gBattlerAbility = battler;
+						gCalledMove = MOVE_EXPLOSION;
+						gBattlerTarget = BATTLE_OPPOSITE(battler);
+						effect += CommonSwitchInAbilities(battler, ABILITY_AFTERMATH, traitCheck, BattleScript_ExtraMoveActivates);
+				}
        break;
     case ABILITYEFFECT_ENDTURN:
         if (IsBattlerAlive(battler))
