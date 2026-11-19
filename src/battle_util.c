@@ -11363,7 +11363,9 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
 		    || (SearchTraits(battlerTraits, ABILITY_ANTICIPATION) && GetBattlerPartyState(battlerDef)->anticipationProtect < 2) //Anticipation blocks two hits, if those attacks are supereffective or have base powers over 120. Checks are handled in battle_script_commands.c.
         || (SearchTraits(battlerTraits, ABILITY_TELEPATHY) && ctx->battlerDef == BATTLE_PARTNER(ctx->battlerAtk))
 				|| (SearchTraits(battlerTraits, ABILITY_IMMUNITY) && ctx->moveType == TYPE_POISON)
-				|| (SearchTraits(battlerTraits, ABILITY_HEATPROOF) && ctx->moveType == TYPE_FIRE))
+				|| (SearchTraits(battlerTraits, ABILITY_HEATPROOF) && ctx->moveType == TYPE_FIRE)
+				|| (SearchTraits(battlerTraits, ABILITY_SOLID_ROCK) && modifier <= UQ_4_12(0.5))
+				|| (SearchTraits(battlerTraits, ABILITY_FILTER) && modifier <= UQ_4_12(0.5)))
         && GetMovePower(ctx->move) != 0)
     {
         modifier = UQ_4_12(0.0);
@@ -11377,6 +11379,12 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
 						    gLastUsedAbility = ABILITY_IMMUNITY;
 						else if (SearchTraits(battlerTraits, ABILITY_HEATPROOF))
 						    gLastUsedAbility = ABILITY_HEATPROOF;
+						else if (SearchTraits(battlerTraits, ABILITY_ANTICIPATION))
+						    gLastUsedAbility = ABILITY_ANTICIPATION;
+						else if (SearchTraits(battlerTraits, ABILITY_FILTER))
+						    gLastUsedAbility = ABILITY_FILTER;
+						else if (SearchTraits(battlerTraits, ABILITY_SOLID_ROCK))
+						    gLastUsedAbility = ABILITY_SOLID_ROCK;
             gBattleStruct->moveResultFlags[ctx->battlerDef] |= MOVE_RESULT_MISSED;
             gLastLandedMoves[ctx->battlerDef] = 0;
             gBattleStruct->missStringId[ctx->battlerDef] = B_MSG_AVOIDED_DMG;
