@@ -8327,7 +8327,7 @@ BattleScript_ForewarnActivates::
 	call BattleScript_AbilityPopUp
 	printstring STRINGID_FOREWARNACTIVATES
 	waitmessage B_WAIT_TIME_LONG
-	end3
+	jumptocalledmove TRUE
 
 BattleScript_DarkAuraActivates::
 	call BattleScript_AbilityPopUp

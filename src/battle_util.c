@@ -4492,7 +4492,12 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_FOREWARN)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] && !IsOpposingSideEmpty(battler))
         {
-            ForewarnChooseMove(battler);
+            ForewarnChooseMove(battler); //Forewarn now calls Future Sight on switch in
+						gSpecialStatuses[battler].extraMoveUsed = TRUE;
+					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
+						gBattlerAttacker = gBattlerAbility = battler;
+						gCalledMove = MOVE_FUTURE_SIGHT;
+						gBattlerTarget = BATTLE_OPPOSITE(battler);
             effect += CommonSwitchInAbilities(battler, ABILITY_FOREWARN, traitCheck, BattleScript_ForewarnActivates);
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_DOWNLOAD)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1])
