@@ -6848,6 +6848,22 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 						SetHealAmount(battler, gBattleStruct->moveDamage[gBattlerTarget] / 2);
 					  effect++;
 				}
+				else if (SearchTraits(battlerTraits, ABILITY_BAD_DREAMS)
+				&& IsBattlerAlive(gBattlerTarget)
+				&& !IsBattlerAtMaxHp(gBatllerAttacker)
+				&& !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+				&& IsBattlerTurnDamaged(gBattlerTarget)
+				&& gBattleMons[gBattlerTarget].status1 & STATUS1_SLEEP
+				&& !SearchTraits(gBattlerTarget, ABILITY_COMATOSE)
+				&& !gBattleMons[battler].volatiles.healBlock)
+				{
+					  gBattlerAttacker = battler;
+						gBattlerTarget = gBattleStruct->moveTarget[battler];
+					  PushTraitStack(battler, ABILITY_BAD_DREAMS);
+					  BattleScriptExecute(BattleScript_VoltAbsorbDrain); //TODO: Create custom battlescript for new draining abilities
+						SetHealAmount(battler, gBattleStruct->moveDamage[gBattlerTarget] / 4);
+					  effect++;
+				}
 				else if (SearchTraits(battlerTraits, ABILITY_CUTE_CHARM)
          && IsBattlerAlive(gBattlerAttacker)
          && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
