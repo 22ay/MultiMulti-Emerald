@@ -559,7 +559,6 @@ struct BattleVideo {
 struct BattlerState
 {
     u8 targetsDone[MAX_BATTLERS_COUNT];
-
     u32 commandingDondozo:1;
     u32 focusPunchBattlers:1;
     u32 multipleSwitchInBattlers:1;
@@ -594,7 +593,8 @@ struct PartyState
     u32 changedSpecies:11; // For forms when multiple mons can change into the same pokemon.
     u32 sentOut:1;
     u32 onlyOnce:1; //Makes more sense to make multiple of these for future abilities, but might not need to if those abilities won't overlap anyway
-    u32 padding:8;
+		u32 anticipationProtect:2; //For new Anticipation effect. It can block certain moves up to two times
+    u32 padding:6;
     u16 usedHeldItems[MAX_MON_ITEMS];
 };
 
@@ -777,7 +777,7 @@ struct BattleStruct
     u16 flingItem;
     u8 incrementEchoedVoice:1;
     u8 echoedVoiceCounter:3;
-    u8 padding3:4;
+		u8 padding3:4;
 };
 
 struct AiBattleData

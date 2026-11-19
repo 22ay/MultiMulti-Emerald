@@ -2607,6 +2607,19 @@ static void MoveDamageDataHpUpdate(u32 battler, u32 scriptBattler, const u8 *nex
 
     if (IsBattlerTurnDamaged(gBattlerTarget) && GetMoveCategory(gCurrentMove) != DAMAGE_CATEGORY_STATUS)
         GetBattlerPartyState(battler)->timesGotHit++;
+				
+		if (BattlerHasTrait(gBattlerTarget, ABILITY_ANTICIPATION))
+		{
+			  struct DamageContext ctx = {0};
+        uq4_12_t modifier = UQ_4_12(1.0);
+			  modifier = CalcTypeEffectivenessMultiplier(&ctx);
+                            
+			  if (gBattlerAttacker != gBattlerTarget && GetMovePower(gCurrentMove) >= 120
+			  && modifier >= UQ_4_12(2.0)
+		    && GetBattlerPartyState(battlerDef)->anticipationProtect < 2)
+				  GetBattlerPartyState(battlerDef)->anticipationProtect++;
+		}
+		
 }
 
 static void Cmd_datahpupdate(void)

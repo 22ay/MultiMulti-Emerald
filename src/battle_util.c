@@ -11355,6 +11355,7 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
     }
 
     if (((SearchTraits(battlerTraits, ABILITY_WONDER_GUARD) && modifier <= UQ_4_12(1.0))
+		    || (SearchTraits(battlerTraits, ABILITY_ANTICIPATION) && GetBattlerPartyState(battlerDef)->anticipationProtect < 2) //Anticipation blocks two hits, if those attacks are supereffective or have base powers over 120. Checks are handled in battle_script_commands.c.
         || (SearchTraits(battlerTraits, ABILITY_TELEPATHY) && ctx->battlerDef == BATTLE_PARTNER(ctx->battlerAtk))
 				|| (SearchTraits(battlerTraits, ABILITY_IMMUNITY) && ctx->moveType == TYPE_POISON)
 				|| (SearchTraits(battlerTraits, ABILITY_HEATPROOF) && ctx->moveType == TYPE_FIRE))
