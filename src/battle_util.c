@@ -9262,6 +9262,9 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
 
     if (SearchTraits(battlerTraits, ABILITY_LEVITATE) && moveType == TYPE_FLYING)
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.5));
+				
+		if (SearchTraits(battlerTraits, ABILITY_SCRAPPY) && (moveType == TYPE_NORMAL || moveType == TYPE_FIGHTING))
+		    modifier = uq4_12_multiply(modifier, UQ_4_12(1.2));
 
     if (SearchTraits(battlerTraits, ABILITY_PIXILATE) && moveType == TYPE_FAIRY && gBattleStruct->battlerState[battlerAtk].ateBoost)
         modifier = uq4_12_multiply(modifier, UQ_4_12(GetConfig(B_ATE_MULTIPLIER) >= GEN_7 ? 1.2 : 1.3));
