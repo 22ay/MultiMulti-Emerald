@@ -5093,11 +5093,11 @@ s32 GetWhichBattlerFasterArgs(struct BattleContext *ctx, bool32 ignoreChosenMove
 
     if (priority1 == priority2)
     {
-        // Quick Claw / Quick Draw / Custap Berry - always first
+        // Quick Claw / Quick Draw / Custap Berry / Reckless - always first
         // Stall / Mycelium Might - last but before Lagging Tail
         // Lagging Tail - always last
-        bool32 battler1HasQuickEffect = gProtectStructs[ctx->battlerAtk].quickDraw || gProtectStructs[ctx->battlerAtk].usedCustapBerry;
-        bool32 battler2HasQuickEffect = gProtectStructs[ctx->battlerDef].quickDraw || gProtectStructs[ctx->battlerDef].usedCustapBerry;
+        bool32 battler1HasQuickEffect = gProtectStructs[ctx->battlerAtk].quickDraw || gProtectStructs[ctx->battlerAtk].usedCustapBerry || BattlerHasTrait(ctx->battlerAtk, ABILITY_RECKLESS);
+        bool32 battler2HasQuickEffect = gProtectStructs[ctx->battlerDef].quickDraw || gProtectStructs[ctx->battlerDef].usedCustapBerry || BattlerHasTrait(ctx->battlerDef, ABILITY_RECKLESS);
         bool32 battler1HasStallingAbility = BattlerHasTrait(ctx->battlerAtk, ABILITY_STALL) || gProtectStructs[ctx->battlerAtk].myceliumMight;
         bool32 battler2HasStallingAbility = BattlerHasTrait(ctx->battlerDef, ABILITY_STALL) || gProtectStructs[ctx->battlerDef].myceliumMight;
         bool32 battler1HasSlowandSteady = BattlerHasTrait(ctx->battlerAtk, ABILITY_SLOW_AND_STEADY);

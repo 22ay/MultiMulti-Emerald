@@ -6878,6 +6878,18 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             BattleScriptCall(BattleScript_InnardsOutDmg);
             effect++;
         }
+				else if (SearchTraits(battlerTraits, ABILITY_RECKLESS)
+         && !(gBattleStruct->moveResultFlags[gBattlerTarget] & MOVE_RESULT_NO_EFFECT)
+         && IsBattlerAlive(gBattlerTarget)
+         && IsBattlerAlive(gBattlerAttacker))
+         {
+					  // New Reckless also makes mon receive portion of damage it deals
+            gBattlerAttacker = battler;
+						SetPassiveDamageAmount(gBattlerAttacker, gBattleStruct->moveDamage[gBattlerTarget] / 4);
+            PushTraitStack(battler, ABILITY_RECKLESS);
+            BattleScriptCall(BattleScript_InnardsOutDmg);
+            effect++;
+        }
 				s32 extraDamage = 0;
 				else if (SearchTraits(battlerTraits, ABILITY_ROUGH_SKIN) //offensive version
          && IsBattlerAlive(gBattlerTarget)
