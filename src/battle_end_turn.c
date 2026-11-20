@@ -534,7 +534,8 @@ static bool32 HandleEndTurnPoison(u32 battler)
      && IsBattlerAlive(battler)
      && !IsAbilityAndRecord(battler, ABILITY_MAGIC_GUARD)
      && !IsAbilityAndRecord(battler, ABILITY_INDOMITABLE)
-     && !IsAbilityAndRecord(battler, ABILITY_THICK_FAT))
+     && !IsAbilityAndRecord(battler, ABILITY_THICK_FAT)
+		 && !IsAbilityAndRecord(battler, ABILITY_TOXIC_BOOST))
     {
         if (BattlerHasTrait(battler, ABILITY_POISON_HEAL))
         {
@@ -576,7 +577,8 @@ static bool32 HandleEndTurnBurn(u32 battler)
      && IsBattlerAlive(battler)
      && !IsAbilityAndRecord(battler, ABILITY_MAGIC_GUARD)
      && !IsAbilityAndRecord(battler, ABILITY_INDOMITABLE)
-     && !IsAbilityAndRecord(battler, ABILITY_THICK_FAT))
+     && !IsAbilityAndRecord(battler, ABILITY_THICK_FAT)
+		 && !IsAbilityAndRecord(battler, ABILITY_FLARE_BOOST))
     {
         s32 burnDamage = GetNonDynamaxMaxHP(battler) / ((GetConfig(B_BURN_DAMAGE) >= GEN_7 || GetConfig(B_BURN_DAMAGE) == GEN_1) ? 16 : 8);
         if (BattlerHasTrait(battler, ABILITY_HEATPROOF))
