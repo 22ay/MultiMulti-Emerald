@@ -9271,6 +9271,10 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
     if (SearchTraits(battlerTraits, ABILITY_FIELD_SPECIALIST) && IsFieldMove(move))
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));
 				
+		if (SearchTraits(battlerTraits, ABILITY_ILLUSION)
+    && gBattleStruct->illusion[battlerAtk].state == ILLUSION_ON)
+		   modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));
+				
 		if (SearchTraits(battlerTraits, ABILITY_POISON_POINT) && IsPiercingMove(move)
 		&& gBattleMons[battlerDef].status1 & STATUS1_PSN_ANY)
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.5));
@@ -10807,6 +10811,11 @@ static inline uq4_12_t GetDefenderAbilitiesModifier(struct DamageContext *ctx)
         RecordAbilityBattle(ctx->battlerAtk, ABILITY_SHELL_ARMOR);
         modifier = uq4_12_multiply(modifier, UQ_4_12(0.5));
     }
+		if (SearchTraits(battlerTraits, ABILITY_ILLUSION) && gBattleStruct->illusion[ctx->battlerDef].state == ILLUSION_ON)
+		{
+			  RecordAbilityBattle(ctx->battlerAtk, ABILITY_ILLUSION);
+        modifier = uq4_12_multiply(modifier, UQ_4_12(0.5));
+		}
 		if (SearchTraits(battlerTraits, ABILITY_NO_GUARD))
     {
         RecordAbilityBattle(ctx->battlerAtk, ABILITY_NO_GUARD);
