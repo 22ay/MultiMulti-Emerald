@@ -13718,6 +13718,7 @@ u32 GetTotalAccuracy(u32 battlerAtk, u32 battlerDef, u32 move)
     u32 calc, moveAcc;
     s8 buff, accStage, evasionStage;
     enum Ability battlerTraits[MAX_MON_TRAITS];
+		enum Type moveType = GetBattleMoveType(move);
     STORE_BATTLER_TRAITS(battlerAtk);
 
     // Use AI Ability knowledge if this is an AI check
@@ -13786,6 +13787,8 @@ u32 GetTotalAccuracy(u32 battlerAtk, u32 battlerDef, u32 move)
             calc = (calc * 90) / 100; // 1.1 telepathy loss
 		if (SearchTraits(battlerTraits, ABILITY_COMPOUND_EYES))
 		        calc = (calc * 90) / 100; // 1.1 compound eyes loss
+		if (SearchTraits(battlerTraits, ABILITY_RATTLED) && (moveType == TYPE_BUG || moveType == TYPE_GHOST || moveType == TYPE_DARK))
+		        calc = (calc * 80) / 100; //1.2 rattled loss
 
     // Attacker's ally's ability
     u32 atkAlly = BATTLE_PARTNER(battlerAtk);
