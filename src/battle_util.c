@@ -10467,6 +10467,10 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
 		{
 			  modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.3));
 		}
+		if (SearchTraits(battlerTraits, ABILITY_OVERCOAT) && !usesDefStat)
+		{
+			  modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.3));
+		}
     if (SearchTraits(battlerTraits, ABILITY_MAGMA_ARMOR) && !usesDefStat)
     {
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.3));
