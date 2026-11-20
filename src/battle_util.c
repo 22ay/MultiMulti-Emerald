@@ -9839,9 +9839,13 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
      && GetAttackerWeather(battlerAtk, B_WEATHER_SUN))
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
 
-    if (SearchTraits(battlerTraits, ABILITY_DEFEATIST)
-     && gBattleMons[battlerAtk].hp <= (gBattleMons[battlerAtk].maxHP / 2))
+    if (SearchTraits(battlerTraits, ABILITY_DEFEATIST))
+		{
+      if (gBattleMons[battlerAtk].hp <= (gBattleMons[battlerAtk].maxHP / 2))
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(0.5));
+			else 
+				modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
+		}
 				
 		if (SearchTraits(battlerTraits, ABILITY_DEFIANT)
      && gBattleMons[battlerAtk].hp <= (gBattleMons[battlerAtk].maxHP / 2)
@@ -9858,11 +9862,8 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.3));
 
     if (SearchTraits(battlerTraits, ABILITY_FLASH_FIRE)
-     && moveType == TYPE_FIRE)
-		 {
-		    if ((gDisableStructs[battlerAtk].flashFireBoosted || (gSideStatuses[GetBattlerSide(battlerDef)] & SIDE_STATUS_SEA_OF_FIRE)))
-          modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
-		 }
+     && moveType == TYPE_FIRE && (gDisableStructs[battlerAtk].flashFireBoosted || (gSideStatuses[GetBattlerSide(battlerDef)] & SIDE_STATUS_SEA_OF_FIRE)))
+        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
 		 
 		 if (SearchTraits(battlerTraits, ABILITY_LIGHTNING_ROD)
 		 && gBattleMons[battlerAtk].volatiles.charge
