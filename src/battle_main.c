@@ -4879,7 +4879,7 @@ u32 GetBattlerTotalSpeedStat(u32 battler)
         speed += baseSpeed / 2;
 
     if (SearchTraits(battlerTraits, ABILITY_LIGHT_METAL))
-        speed += baseSpeed / 4;
+        speed += baseSpeed / 3;
 
     if (SearchTraits(battlerTraits, ABILITY_SURGE_SURFER) && (GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN))
         speed += baseSpeed;
