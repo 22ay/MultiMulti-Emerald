@@ -4856,8 +4856,21 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
                 && IsBattlerAlive(partner))
             {
                 gEffectBattler = partner;
-                SetHealAmount(partner, GetNonDynamaxMaxHP(partner) / 4);
+                SetHealAmount(partner, GetNonDynamaxMaxHP(partner) / 2);
                 effect += CommonSwitchInAbilities(battler, ABILITY_HOSPITALITY, traitCheck, BattleScript_HospitalityActivates);
+            }
+        }
+				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_HEALER)))
+        {
+            if (!gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
+                && IsDoubleBattle()
+                && !gBattleMons[partner].volatiles.healBlock
+                && gBattleMons[partner].hp < gBattleMons[partner].maxHP
+                && IsBattlerAlive(partner))
+            {
+                gEffectBattler = partner;
+                SetHealAmount(partner, GetNonDynamaxMaxHP(partner) / 4);
+                effect += CommonSwitchInAbilities(battler, ABILITY_HEALER, traitCheck, BattleScript_HospitalityActivates);
             }
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_EMBODY_ASPECT_TEAL_MASK)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1])
