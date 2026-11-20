@@ -10103,6 +10103,8 @@ static bool32 CanHitWeakestDefense(u32 battler)
 {
 	  if (BattlerHasTrait(battler, ABILITY_DOWNLOAD))
 	      return TRUE;
+		if (BattlerHasTrait(battler, ABILITY_ANALYTIC))
+		    return TRUE;
 			
 	  return FALSE;
 }
@@ -13740,7 +13742,7 @@ u32 GetTotalAccuracy(u32 battlerAtk, u32 battlerDef, u32 move)
         moveAcc = 50;
     // Check Wonder Skin.
     if ((gAiLogicData->aiCalcInProgress ? AI_BATTLER_HAS_TRAIT(battlerDef, ABILITY_WONDER_SKIN) : BattlerHasTrait(battlerDef, ABILITY_WONDER_SKIN)) && IsBattleMoveStatus(move) && moveAcc > 50)
-        moveAcc = 50;
+        moveAcc = 30;
 
     calc = gAccuracyStageRatios[buff].dividend * moveAcc;
     calc /= gAccuracyStageRatios[buff].divisor;
