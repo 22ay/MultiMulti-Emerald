@@ -6944,6 +6944,18 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             BattleScriptCall(BattleScript_RoughSkinActivates);
             effect++;
         }
+				else if (SearchTraits(battlerTraits, ABILITY_IRON_BARBS) //offensive version
+         && IsBattlerAlive(gBattlerTarget)
+         && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+         && IsBattlerTurnDamaged(gBattlerTarget)
+         && !CanBattlerAvoidContactEffects(gBattlerAttacker, gBattlerTarget, move))
+        {
+            extraDamage += (GetNonDynamaxMaxHP(gBattlerTarget) / (B_ROUGH_SKIN_DMG >= GEN_4 ? 8 : 16));
+            gLastUsedAbility = ABILITY_IRON_BARBS;
+            PushTraitStack(battler, ABILITY_IRON_BARBS);
+            BattleScriptCall(BattleScript_IronBarbsActivates);
+            effect++;
+        }
 				if (extraDamage > 0)
         {
             SetPassiveDamageAmount(gBattlerTarget, extraDamage); // Set combined extra damage of offensive versions of Rough Skin and Iron Barbs
