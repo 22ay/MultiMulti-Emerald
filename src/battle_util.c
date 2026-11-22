@@ -3727,7 +3727,7 @@ bool32 CanAbilityBlockMove(u32 battlerAtk, u32 battlerDef, u32 move, enum Functi
 		u32 defAlly = BATTLE_PARTNER(battlerDef);
     STORE_BATTLER_TRAITS(battlerDef);
 		
-    //Soundproof now protects allies from sound moves
+    //Soundproof and Bulletproof now protects allies from sound moves
     if ((SearchTraits(battlerTraits, ABILITY_SOUNDPROOF) || SearchTraits(defAlly, ABILITY_SOUNDPROOF))
      && IsSoundMove(move) && !(GetBattlerMoveTargetType(battlerAtk, move) & MOVE_TARGET_USER))
     {
@@ -3735,7 +3735,7 @@ bool32 CanAbilityBlockMove(u32 battlerAtk, u32 battlerDef, u32 move, enum Functi
         PushTraitStack(battlerDef, ABILITY_SOUNDPROOF);
         battleScriptBlocksMove = BattleScript_SoundproofProtected;
     }
-    else if (SearchTraits(battlerTraits, ABILITY_BULLETPROOF)
+    else if ((SearchTraits(battlerTraits, ABILITY_BULLETPROOF) || SearchTraits(defAlly, ABILITY_BULLETPROOF))
      && IsBallisticMove(move))
     {
         abilityDef = ABILITY_BULLETPROOF;
