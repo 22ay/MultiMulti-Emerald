@@ -12992,14 +12992,18 @@ bool32 AreBattlersOfSameGender(u32 battler1, u32 battler2)
 u32 CalcSecondaryEffectChance(u32 battler, const struct AdditionalEffect *additionalEffect)
 {
     bool8 hasSereneGrace = (BattlerHasTrait(battler, ABILITY_SERENE_GRACE));
+		bool8 hasVictoryStar = (BattlerHasTrait(battler, ABILITY_VICTORY_STAR));
     bool8 hasRainbow = (gSideStatuses[GetBattlerSide(battler)] & SIDE_STATUS_RAINBOW) != 0;
     bool8 hasStrongBand = (BattlerHasHeldItemEffect(battler, HOLD_EFFECT_STRONG_BAND, TRUE));
     u16 secondaryEffectChance = additionalEffect->chance;
 
-    if (hasRainbow && hasSereneGrace && additionalEffect->moveEffect == MOVE_EFFECT_FLINCH)
+    if (hasRainbow && (hasSereneGrace || hasVictoryStar) && additionalEffect->moveEffect == MOVE_EFFECT_FLINCH)
         return secondaryEffectChance * 2;
+				
+		if (hasSereneGrace && hasVictoryStar)
+		    return secondaryEffectChance * 2;
 
-    if (hasStrongBand && (hasRainbow || hasSereneGrace))
+    if (hasStrongBand && (hasRainbow || hasSereneGrace || hasVictoryStar))
     {
         if (additionalEffect->moveEffect == MOVE_EFFECT_FLINCH || additionalEffect->moveEffect == MOVE_EFFECT_ALL_STATS_UP)
             return secondaryEffectChance *= 2;
@@ -13010,6 +13014,8 @@ u32 CalcSecondaryEffectChance(u32 battler, const struct AdditionalEffect *additi
 
     if (hasSereneGrace)
         secondaryEffectChance *= 2;
+		if (hasVictoryStar)
+		    secondaryEffectChance *= 2;
     if (hasRainbow && additionalEffect->moveEffect != MOVE_EFFECT_SECRET_POWER)
         secondaryEffectChance *= 2;
     if (hasStrongBand)
