@@ -5427,7 +5427,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
                 break;
             }
 						else if ((traitCheck = SearchTraits(battlerTraits, ABILITY_LIGHTNING_ROD)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
-						&& gBattleMons[battler].volatiles.charge)
+						&& GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN)
 						{
 							  gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1] = TRUE;
 								SaveBattlerAttacker(gBattlerAttacker);
@@ -5439,12 +5439,24 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
                 break;
 						}
 						else if ((traitCheck = SearchTraits(battlerTraits, ABILITY_MOTOR_DRIVE)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
-						&& gBattleMons[battler].volatiles.charge)
+						&& GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN)
 						{
 							  gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1] = TRUE;
 								SaveBattlerAttacker(gBattlerAttacker);
                 SET_STATCHANGER(STAT_SPEED, 1, FALSE);
                 PushTraitStack(battler, ABILITY_MOTOR_DRIVE);
+                BattleScriptExecute(BattleScript_AttackerAbilityStatRaiseEnd2);
+                gBattleScripting.battler = battler;
+                effect++;
+                break;
+						}
+						else if ((traitCheck = SearchTraits(battlerTraits, ABILITY_SAP_SIPPER)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
+						&& GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_GRASSY_TERRAIN)
+						{
+							  gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1] = TRUE;
+								SaveBattlerAttacker(gBattlerAttacker);
+                SET_STATCHANGER(STAT_ATK, 1, FALSE);
+                PushTraitStack(battler, ABILITY_SAP_SIPPER);
                 BattleScriptExecute(BattleScript_AttackerAbilityStatRaiseEnd2);
                 gBattleScripting.battler = battler;
                 effect++;
