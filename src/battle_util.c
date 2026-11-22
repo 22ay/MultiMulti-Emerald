@@ -11927,6 +11927,7 @@ u16 GetBattleFormChangeTargetSpecies(u32 battler, enum FormChanges method)
                     targetSpecies = formChanges[i].targetSpecies;
                 break;
             case FORM_CHANGE_BATTLE_BEFORE_MOVE_CATEGORY:
+						case FORM_CHANGE_BATTLE_AFTER_MOVE_CATEGORY:
                 if (formChanges[i].param1 == GetBattleMoveCategory(gCurrentMove)
                     && (formChanges[i].param2 == ABILITY_NONE || BattlerHasTrait(battler, formChanges[i].param2)))
                     targetSpecies = formChanges[i].targetSpecies;

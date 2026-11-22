@@ -132,6 +132,10 @@ enum FormChanges
     // param1: move category to check
     // param2: ability to check, optional
     FORM_CHANGE_BATTLE_BEFORE_MOVE_CATEGORY,
+		//Form change that activates after using a specific move category.
+		//param1: move category to check
+		//param2: ability to check, optional
+		FORM_CHANGE_BATTLE_AFTER_MOVE_CATEGORY,
     // Form change that activates when overworld weather changes.
     // param1: weather to check.
     FORM_CHANGE_OVERWORLD_WEATHER,
