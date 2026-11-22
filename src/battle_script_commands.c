@@ -1302,7 +1302,7 @@ static void Cmd_attackcanceler(void)
     {
         u32 battler = gBattlerTarget;
 
-        if (BattlerHasTrait(ctx.battlerDef, ABILITY_MAGIC_BOUNCE))
+        if (BattlerHasTrait(ctx.battlerDef, ABILITY_MAGIC_BOUNCE) || BattlerHasTrait(ctx.battlerDef, ABILITY_MIRROR_ARMOR))
         {
             battler = gBattlerTarget;
             gBattleStruct->bouncedMoveIsUsed = TRUE;
@@ -1315,9 +1315,16 @@ static void Cmd_attackcanceler(void)
             gBattleStruct->bouncedMoveIsUsed = TRUE;
         }
 
-        if (gBattleStruct->bouncedMoveIsUsed)
+        if (gBattleStruct->bouncedMoveIsUsed && BattlerHasTrait(ctx.battlerDef, ABILITY_MAGIC_BOUNCE))
         {
             PushTraitStack(gBattlerTarget, ABILITY_MAGIC_BOUNCE);
+            BattleScriptCall(BattleScript_MagicBounce);
+            gBattlerAbility = battler;
+            return;
+        }
+				else if (gBattleStruct->bouncedMoveIsUsed && BattlerHasTrait(ctx.battlerDef, ABILITY_MIRROR_ARMOR))
+        {
+            PushTraitStack(gBattlerTarget, ABILITY_MIRROR_ARMOR);
             BattleScriptCall(BattleScript_MagicBounce);
             gBattlerAbility = battler;
             return;
@@ -3248,6 +3255,7 @@ void SetMoveEffect(u32 battler, u32 effectBattler, enum MoveEffect moveEffect, c
     bool32 certain = effectFlags & EFFECT_CERTAIN;
     bool32 affectsUser = (battler == effectBattler);
     bool32 mirrorArmorReflected = (BattlerHasTrait(gBattlerTarget, ABILITY_MIRROR_ARMOR));
+		bool32 magicBounceReflected = (BattlerHasTrait(gBattlerTarget, ABILITY_MAGIC_BOUNCE));
     union StatChangeFlags flags = {0};
     u32 battlerAbility;
     u8 index, slot, targetableSlots[MAX_MON_ITEMS];
@@ -3500,7 +3508,7 @@ void SetMoveEffect(u32 battler, u32 effectBattler, enum MoveEffect moveEffect, c
     case MOVE_EFFECT_ACC_MINUS_1:
     case MOVE_EFFECT_EVS_MINUS_1:
         flags.certain = affectsUser;
-        if (mirrorArmorReflected && !affectsUser)
+        if ((mirrorArmorReflected || magicBounceReflected) && !affectsUser)
             flags.allowPtr = TRUE;
         else
             flags.updateMoveEffect = TRUE;
@@ -3512,7 +3520,7 @@ void SetMoveEffect(u32 battler, u32 effectBattler, enum MoveEffect moveEffect, c
                 flags,
                 0, battleScript) == STAT_CHANGE_DIDNT_WORK)
         {
-            if (!mirrorArmorReflected)
+            if (!mirrorArmorReflected && !magicBounceReflected)
                 gBattlescriptCurrInstr = battleScript;
         }
         else
@@ -3556,7 +3564,7 @@ void SetMoveEffect(u32 battler, u32 effectBattler, enum MoveEffect moveEffect, c
     case MOVE_EFFECT_ACC_MINUS_2:
     case MOVE_EFFECT_EVS_MINUS_2:
         flags.certain = affectsUser;
-        if (mirrorArmorReflected && !affectsUser)
+        if ((mirrorArmorReflected || magicBounceReflected) && !affectsUser)
             flags.allowPtr = TRUE;
         else
             flags.updateMoveEffect = TRUE;
@@ -3568,7 +3576,7 @@ void SetMoveEffect(u32 battler, u32 effectBattler, enum MoveEffect moveEffect, c
                 flags,
                 0, battleScript) == STAT_CHANGE_DIDNT_WORK)
         {
-            if (!mirrorArmorReflected)
+            if (!mirrorArmorReflected && !magicBounceReflected)
                 gBattlescriptCurrInstr = battleScript;
         }
         else
@@ -11347,6 +11355,22 @@ static u32 ChangeStatBuffs(u32 battler, s8 statValue, enum Stat statId, union St
                 gBattlerAbility = battler;
                 gBattlescriptCurrInstr = BattleScript_MirrorArmorReflect;
                 RecordAbilityBattle(battler, ABILITY_MIRROR_ARMOR);
+            }
+            return STAT_CHANGE_DIDNT_WORK;
+        }
+				else if (SearchTraits(battlerTraits, ABILITY_MAGIC_BOUNCE) && !flags.mirrorArmored && gBattlerAttacker != gBattlerTarget && battler == gBattlerTarget)
+        {
+            if (GetMoveEffect(gCurrentMove) == EFFECT_PARTING_SHOT)
+                gBattleScripting.animTargetsHit = 1;
+            if (flags.allowPtr)
+            {
+                SET_STATCHANGER(statId, GET_STAT_BUFF_VALUE(statValue) | STAT_BUFF_NEGATIVE, TRUE);
+                PushTraitStack(battler, ABILITY_MAGIC_BOUNCE);
+                BattleScriptPush(BS_ptr);
+                gBattleScripting.battler = battler;
+                gBattlerAbility = battler;
+                gBattlescriptCurrInstr = BattleScript_MirrorArmorReflect;
+                RecordAbilityBattle(battler, ABILITY_MAGIC_BOUNCE);
             }
             return STAT_CHANGE_DIDNT_WORK;
         }
