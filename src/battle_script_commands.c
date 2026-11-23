@@ -1743,7 +1743,7 @@ s32 CalcCritChanceStage(u32 battlerAtk, u32 battlerDef, u32 move, bool32 recordA
         else if (gBattleMons[battlerAtk].volatiles.laserFocus
             || MoveAlwaysCrits(move)
             || ((gAiLogicData->aiCalcInProgress ? AI_BATTLER_HAS_TRAIT(battlerAtk, ABILITY_MERCILESS) : BattlerHasTrait(battlerAtk, ABILITY_MERCILESS))
-            && gBattleMons[battlerDef].status1 & STATUS1_PSN_ANY))
+            && gBattleMons[battlerDef].status1 & STATUS1_ANY))
         {
             critChance = CRITICAL_HIT_ALWAYS;
         }
