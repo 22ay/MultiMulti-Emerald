@@ -4883,9 +4883,6 @@ u32 GetBattlerTotalSpeedStat(u32 battler)
 
     if (SearchTraits(battlerTraits, ABILITY_SURGE_SURFER) && (GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN))
         speed += baseSpeed;
-				
-		if (SearchTraits(battlerTraits, ABILITY_MOTOR_DRIVE) && gBattleMons[battler].volatiles.charge)
-			  speed += baseSpeed / 2;
 
     if (SearchTraits(battlerTraits, ABILITY_PROTOSYNTHESIS) && !(gBattleMons[battler].volatiles.transformed) && ((GetAttackerWeather(battler, GetWeather()) & B_WEATHER_SUN) || gDisableStructs[battler].boosterEnergyActivated))
         speed += (GetHighestStatId(battler) == STAT_SPEED) ? baseSpeed / 2 : 0;
