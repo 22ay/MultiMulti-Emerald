@@ -6863,6 +6863,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 				&& !IsBattlerAtMaxHp(gBatllerAttacker)
 				&& !gProtectStructs[gBattlerAttacker].confusionSelfDmg
 				&& IsBattlerTurnDamaged(gBattlerTarget)
+				&& IsBitingMove(move)
 				&& !CanBattlerAvoidContactEffects(gBattlerAttacker, gBattlerTarget, move)
 				&& !gBattleMons[battler].volatiles.healBlock)
 				{
