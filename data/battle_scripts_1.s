@@ -8006,7 +8006,7 @@ BattleScript_TargetsStatWasMaxedOutRet:
 
 BattleScript_BattlerAbilityStatRaiseOnSwitchInIntrepid::
 	call BattleScript_AbilityPopUpScripting
-	setstatchanger STAT_ATK, 1, FALSE
+	setstatchanger STAT_ATK, 3, FALSE
 	statbuffchange BS_SCRIPTING, STAT_CHANGE_NOT_PROTECT_AFFECTED | STAT_CHANGE_CERTAIN, BattleScript_BattlerAbilityStatRaiseOnSwitchInIntrepidRet
 	waitanimation
 	printstring STRINGID_SCRIPTINGABILITYSTATRAISE
@@ -8016,7 +8016,7 @@ BattleScript_BattlerAbilityStatRaiseOnSwitchInIntrepidRet:
 
 BattleScript_BattlerAbilityStatRaiseOnSwitchInDauntless::
 	call BattleScript_AbilityPopUpScripting
-	setstatchanger STAT_DEF, 1, FALSE
+	setstatchanger STAT_DEF, 3, FALSE
 	statbuffchange BS_SCRIPTING, STAT_CHANGE_NOT_PROTECT_AFFECTED | STAT_CHANGE_CERTAIN, BattleScript_BattlerAbilityStatRaiseOnSwitchInDauntlessRet
 	waitanimation
 	printstring STRINGID_SCRIPTINGABILITYSTATRAISE
