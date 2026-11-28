@@ -8903,7 +8903,7 @@ static inline u32 CalcMoveBasePower(struct DamageContext *ctx)
     if ((gSpecialStatuses[battlerAtk].extraMoveUsed == TRUE) && !BattlerHasHeldItemEffect(battlerAtk, HOLD_EFFECT_AGILE_FEATHER, TRUE))
         return 50;
 			
-		if (BattlerHasTrait(battlerTraits, ABILITY_INNER_FOCUS) && (move == MOVE_FOCUS_PUNCH || move == MOVE_FOCUS_BLAST))
+		if (BattlerHasTrait(battlerAtk, ABILITY_INNER_FOCUS) && (move == MOVE_FOCUS_PUNCH || move == MOVE_FOCUS_BLAST))
 	      return 160; //Inner Focus boosts base power of Focus Blast and Punch to 160	
         
     if (GetActiveGimmick(battlerAtk) == GIMMICK_Z_MOVE)
@@ -10161,9 +10161,15 @@ static bool32 CanEvolve(u32 species)
 
 static bool32 CanHitWeakestDefense(u32 battler)
 {
+	  struct BattleContext ctx = {0};
+		uq4_12_t modifier = UQ_4_12(1.0);
+		modifier = CalcTypeEffectivenessMultiplier(&ctx);
+		
 	  if (BattlerHasTrait(battler, ABILITY_DOWNLOAD))
 	      return TRUE;
 		if (BattlerHasTrait(battler, ABILITY_ANALYTIC))
+		    return TRUE;
+		if (BattlerHasTrait(battler, ABILITY_NEUROFORCE) && modifier >= UQ_4_12(2.0))
 		    return TRUE;
 			
 	  return FALSE;
@@ -13690,6 +13696,9 @@ bool32 CanMoveSkipAccuracyCalc(u32 battlerAtk, u32 battlerDef, u32 move, enum Fu
     bool32 effect = FALSE;
     enum BattleMoveEffects moveEffect = GetMoveEffect(move);
     u32 nonVolatileStatus = GetMoveNonVolatileStatus(move);
+		struct BattleContext ctx = {0};
+		uq4_12_t modifier = UQ_4_12(1.0);
+		modifier = CalcTypeEffectivenessMultiplier(&ctx);
     const struct SignatureMoveEntry *entry = GetSignatureMoveEntry(GET_BASE_SPECIES_ID(gBattleMons[battlerAtk].species), move);
 
     if ((gBattleMons[battlerDef].volatiles.lockOn && gDisableStructs[battlerDef].battlerWithSureHit == battlerAtk)
@@ -13740,6 +13749,11 @@ bool32 CanMoveSkipAccuracyCalc(u32 battlerAtk, u32 battlerDef, u32 move, enum Fu
     {
         effect = TRUE;
     }
+		// If mon has Neuroforce and uses a supereffective move, the move will not miss
+		else if (BattlerHasTrait(battlerAtk, ABILITY_NEUROFORCE) && modifier >= UQ_4_12(2.0))
+		{
+			  effect = TRUE;
+		}
     else if (gBattleStruct->battlerState[battlerDef].pursuitTarget)
     {
         effect = TRUE;
