@@ -6157,7 +6157,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             BattleScriptExecute(BattleScript_ExtraMoveActivates);
             effect++;
         }
-        if (SearchTraits(battlerTraits, ABILITY_FAIRY_AURA)
+        if (SearchTraits(battlerTraits, ABILITY_DARK_AURA)
         && IsBattlerAlive(gBattlerAttacker)
         && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
         && IsBattlerTurnDamaged(gBattlerTarget)
@@ -6168,9 +6168,9 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             SaveBattlerTarget(gBattlerTarget);
             SaveBattlerAttacker(gBattlerAttacker);
             gBattlerAttacker = gBattlerTarget;
-            gCalledMove = MOVE_MOONBLAST;
+            gCalledMove = MOVE_COMEUPPANCE;
             gBattlerTarget = BATTLE_OPPOSITE(gBattlerAttacker);
-            PushTraitStack(battler, ABILITY_FAIRY_AURA);
+            PushTraitStack(battler, ABILITY_DARK_AURA);
             BattleScriptExecute(BattleScript_ExtraMoveActivates);
             effect++;
         }
@@ -6785,25 +6785,25 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             BattleScriptExecute(BattleScript_ExtraMoveActivates);
             effect++;
         }
-        else if (SearchTraits(battlerTraits, ABILITY_DARK_AURA)
+        else if (SearchTraits(battlerTraits, ABILITY_FAIRY_AURA)
         && IsBattlerAlive(gBattlerTarget)
         && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
         && IsBattlerTurnDamaged(gBattlerTarget)
-        && moveType == TYPE_DARK
+        && moveType == TYPE_FAIRY
         && !gSpecialStatuses[battler].extraMoveUsed)
         {
             gSpecialStatuses[battler].extraMoveUsed = TRUE;
             gBattlerAttacker = gBattlerAbility = battler;
             if (IsBattleMovePhysical(gCurrentMove))
             {
-                gCalledMove = MOVE_KNOCK_OFF;
+                gCalledMove = MOVE_PLAY_ROUGH;
             }
             else
             {
-                gCalledMove = MOVE_DARK_PULSE;
+                gCalledMove = MOVE_MOONBLAST;
             }
             gBattlerTarget = gBattleStruct->moveTarget[battler];
-            PushTraitStack(battler, ABILITY_DARK_AURA);
+            PushTraitStack(battler, ABILITY_FAIRY_AURA);
             BattleScriptExecute(BattleScript_ExtraMoveActivates);
             effect++;
         }
