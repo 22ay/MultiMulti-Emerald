@@ -5880,6 +5880,11 @@ static void Cmd_jumpfifsemiinvulnerable(void)
 static void Cmd_signatureeffect(void)
 {
     const u8 *nextInstr = gBattlescriptCurrInstr + 1;
+		const struct SignatureMoveEntry *entry =
+        GetSignatureMoveEntry(
+            GET_BASE_SPECIES_ID(gBattleMons[gBattlerAttacker].species),
+            gCurrentMove
+        );
 
     if (gBattleStruct->moveResultFlags[gBattlerTarget] & MOVE_RESULT_NO_EFFECT)
     {
@@ -5888,29 +5893,10 @@ static void Cmd_signatureeffect(void)
         return;
     }
 
-    const struct SignatureMoveEntry *entry =
-        GetSignatureMoveEntry(
-            GET_BASE_SPECIES_ID(gBattleMons[gBattlerAttacker].species),
-            gCurrentMove
-        );
-
-    // KO guard: skip signature effects if target fainted and battle is ending.
-    if (gBattleMons[gBattlerTarget].hp == 0)
+    if (!IsBattlerAlive(gBattlerTarget))
     {
-        // Wild battle: last mon → battle ends
-        if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
-        {
-            gBattlescriptCurrInstr = nextInstr;
-            return;
-        }
-
-        // Trainer battle: last mon on that side → battle ends
-        if (GetBattlerSide(gBattlerTarget) == B_SIDE_OPPONENT
-            && NoAliveMonsForBattlerSide(gBattlerTarget))
-        {
-            gBattlescriptCurrInstr = nextInstr;
-            return;
-        }
+        gBattlescriptCurrInstr = nextInstr;
+        return;
     }
 
     if (entry && entry->addedEffect != SIG_EFFECT_NONE)
