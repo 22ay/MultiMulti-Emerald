@@ -9375,6 +9375,9 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
 				
 		if (SearchTraits(battlerTraits, ABILITY_LIQUID_VOICE) && IsSoundMove(move))
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.2));
+				
+		if (SearchTraits(battlerTraits, ABILITY_TRIAGE) && IsHealingMove(move))
+        modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));
 
     if (SearchTraits(battlerTraits, ABILITY_STEELY_SPIRIT) && moveType == TYPE_STEEL)
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.5));
