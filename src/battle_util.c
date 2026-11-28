@@ -5875,7 +5875,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             // Prevent Innards Out effect if Future Sight user is currently not on field
             if (!IsFutureSightAttackerInParty(gBattlerAttacker, gBattlerTarget, gCurrentMove))
             {
-                returnDamage += (gBattleStruct->moveDamage[gBattlerTarget]);
+                returnDamage += (GetNonDynamaxMaxHP(gBattlerTarget) - gBattleMons[gBattlerTarget].hp); //New Innards Out now deals damage based on HP lost before dying. TODO: Is it using the HP it has before fainting? Debug
                 PushTraitStack(battler, ABILITY_INNARDS_OUT);
                 BattleScriptCall(BattleScript_InnardsOutDmg);
                 effect++;
