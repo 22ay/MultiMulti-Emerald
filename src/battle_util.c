@@ -11344,8 +11344,13 @@ static inline void MulByTypeEffectiveness(struct DamageContext *ctx, uq4_12_t *m
             RecordAbilityBattle(ctx->battlerAtk, ABILITY_CORROSION);
     }
 
-    if (ctx->moveType == TYPE_PSYCHIC && defType == TYPE_DARK && gBattleMons[ctx->battlerDef].volatiles.miracleEye && mod == UQ_4_12(0.0))
-        mod = UQ_4_12(1.0);
+    if (ctx->moveType == TYPE_PSYCHIC && defType == TYPE_DARK && mod == UQ_4_12(0.0))
+        {
+					if (SearchTraits(battlerTraits, ABILITY_DAZZLING))
+					    mod = UQ_4_12(2.0);
+					else if (gBattleMons[ctx->battlerDef].volatiles.miracleEye)
+					    mod = UQ_4_12(1.0);
+        }
     if (GetMoveEffect(ctx->move) == EFFECT_SUPER_EFFECTIVE_ON_ARG && defType == GetMoveArgType(ctx->move) && !ctx->isAnticipation)
         mod = UQ_4_12(2.0);
     if (ctx->moveType == TYPE_GROUND && defType == TYPE_FLYING && IsBattlerGrounded(ctx->battlerDef) && mod == UQ_4_12(0.0))
