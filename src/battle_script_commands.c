@@ -10434,6 +10434,7 @@ u32 IsAbilityStatusProtected(u32 battler)
 {
     return IsLeafGuardProtected(battler)
         || IsShieldsDownProtected(battler)
+				|| (BattlerHasTrait(battler, ABILITY_DISGUISE) && (gBattleMons[battler].species == SPECIES_MIMIKYU_DISGUISED || gBattleMons[battler].species == SPECIES_MIMIKYU_TOTEM_DISGUISED)) //Disguise now blocks status moves
         || IsFlowerVeilProtected(battler);
 }
 
