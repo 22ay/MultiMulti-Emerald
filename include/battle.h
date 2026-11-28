@@ -777,7 +777,8 @@ struct BattleStruct
     u16 flingItem;
     u8 incrementEchoedVoice:1;
     u8 echoedVoiceCounter:3;
-		u8 padding3:4;
+		u8 unawareActive:1; //For new Unaware (defensive Mold Breaker)
+		u8 padding3:3;
 };
 
 struct AiBattleData

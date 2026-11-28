@@ -7297,6 +7297,36 @@ static inline bool32 CanBreakThroughAbility(u32 battlerAtk, u32 battlerDef, enum
     return gBattleStruct->moldBreakerActive && gAbilitiesInfo[ability].breakable;
 }
 
+bool32 HasUnawareTypeAbility(u32 battler)
+{
+    enum Ability foundAbility = ABILITY_NONE;
+    enum Ability battlerTraits[MAX_MON_TRAITS];
+    STORE_BATTLER_TRAITS(battler);
+
+    if (gAiLogicData->aiCalcInProgress)
+        battlerTraits[0] = gAiLogicData->abilities[battler];
+
+    if (gBattleMons[battler].volatiles.gastroAcid)
+        return FALSE;
+
+    if (SearchTraits(battlerTraits, ABILITY_UNAWARE))
+        foundAbility = ABILITY_UNAWARE;
+    else if (SearchTraits(battlerTraits, ABILITY_TRUANT))
+        foundAbility = ABILITY_TRUANT;
+    else if (SearchTraits(battlerTraits, ABILITY_STALL))
+        foundAbility = ABILITY_STALL;
+		else if (SearchTraits(battlerTraits, ABILITY_COMATOSE))
+		    foundAbility = ABILITY_COMATOSE;
+    
+    if (foundAbility != ABILITY_NONE)
+    {
+        RecordAbilityBattle(battler, foundAbility);
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
 /* Flip CanBreakThroughAbility logic to create defensive variations of Mold Breaker, starting with Unaware.
 TODO: Add new blockable check to offensive abilities. Debug later */
 static inline bool32 CanBlockAbility(u32 battlerAtk, u32 battlerDef, enum Ability ability, u32 hasAbilityShield, u32 ignoreMoldBreaker)
@@ -7304,10 +7334,10 @@ static inline bool32 CanBlockAbility(u32 battlerAtk, u32 battlerDef, enum Abilit
     if (ability == ABILITY_NONE)
         ability = gBattleMons[battlerAtk].ability;
 
-    if (!BattlerHasTrait(battlerDef, ABILITY_UNAWARE) || !BattlerHasTrait(battlerDef, ABILITY_TRUANT) || hasAbilityShield || ignoreMoldBreaker || battlerDef == battlerAtk)
+    if (hasAbilityShield || ignoreMoldBreaker || battlerDef == battlerAtk)
         return FALSE;
 
-    return gAbilitiesInfo[ability].blockable;
+    return gBattleStruct->unawareActive && gAbilitiesInfo[ability].blockable;
 }
 
 u32 GetBattlerAbilityNoAbilityShield(u32 battler)
@@ -13361,9 +13391,15 @@ void ClearDamageCalcResults(void)
     gBattleStruct->numSpreadTargets = 0;
     gBattleScripting.savedDmg = 0;
     if (gCurrentMove != MOVE_NONE)
-        gBattleStruct->moldBreakerActive = HasMoldBreakerTypeAbility(gBattlerAttacker) || MoveIgnoresTargetAbility(gCurrentMove);
+        {
+					gBattleStruct->moldBreakerActive = HasMoldBreakerTypeAbility(gBattlerAttacker) || MoveIgnoresTargetAbility(gCurrentMove);
+					gBattleStruct->unawareActive = HasUnawareTypeAbility(gBattlerTarget);
+				}
     else
-        gBattleStruct->moldBreakerActive = FALSE;
+        {
+					gBattleStruct->moldBreakerActive = FALSE;
+					gBattleStruct->unawareActice = FALSE;
+				}
 }
 
 bool32 DoesDestinyBondFail(u32 battler)
