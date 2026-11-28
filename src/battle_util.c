@@ -9406,6 +9406,9 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
 		if (SearchTraits(battlerTraits, ABILITY_LIQUID_VOICE) && IsSoundMove(move))
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.2));
 				
+		if (SearchTraits(battlerTraits, ABILITY_BATTERY))
+		    modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));
+				
 		if (SearchTraits(battlerTraits, ABILITY_TRIAGE) && IsHealingMove(move))
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));
 
@@ -9461,8 +9464,7 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
     {
         STORE_BATTLER_TRAITS(BATTLE_PARTNER(battlerAtk));
 
-        if (SearchTraits(battlerTraits, ABILITY_BATTERY)
-         && IsBattleMoveSpecial(move))
+        if (SearchTraits(battlerTraits, ABILITY_BATTERY))
             modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));
         
         if (SearchTraits(battlerTraits, ABILITY_POWER_SPOT))
