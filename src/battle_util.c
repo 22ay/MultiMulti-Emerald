@@ -3897,6 +3897,15 @@ bool32 CanAbilityAbsorbMove(u32 battlerAtk, u32 battlerDef, u32 move, enum Type 
         statAmount = 2;
         statId = STAT_DEF;
     }
+		if ((gAiLogicData->aiCalcInProgress ? SearchTraits(AIBattlerTraits, ABILITY_WATER_COMPACTION) : SearchTraits(battlerTraits, ABILITY_WATER_COMPACTION) || abilityDef == ABILITY_WATER_COMPACTION)
+     && moveType == TYPE_WATER)
+    {
+        abilityDef = ABILITY_WATER_COMPACTION;
+        PushTraitStack(battlerDef, ABILITY_WATER_COMPACTION);
+        effect = MOVE_ABSORBED_BY_STAT_INCREASE_ABILITY;
+        statAmount = 2;
+        statId = STAT_DEF; //Water Compaction now nullifies Water damage, moved from AbilityBattleEffects
+    }
     if ((gAiLogicData->aiCalcInProgress ? SearchTraits(AIBattlerTraits, ABILITY_WIND_RIDER) : SearchTraits(battlerTraits, ABILITY_WIND_RIDER) || abilityDef == ABILITY_WIND_RIDER)
      && IsWindMove(move) && !(GetBattlerMoveTargetType(battlerAtk, move) & MOVE_TARGET_USER))
     {
@@ -5637,17 +5646,6 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             gEffectBattler = gBattlerAbility = battler;
             PushTraitStack(battler, ABILITY_RATTLED);
             BattleScriptCall(BattleScript_TargetAbilityStatRaiseRetRattled);
-            effect++;
-        }
-        if (SearchTraits(battlerTraits, ABILITY_WATER_COMPACTION)
-         && IsBattlerTurnDamaged(battler)
-         && IsBattlerAlive(battler)
-         && moveType == TYPE_WATER
-         && CompareStat(battler, STAT_DEF, MAX_STAT_STAGE, CMP_LESS_THAN))
-        {
-            gEffectBattler = gBattlerAbility = battler;
-            PushTraitStack(battler, ABILITY_WATER_COMPACTION);
-            BattleScriptCall(BattleScript_TargetAbilityStatRaiseRetWaterCompaction);
             effect++;
         }
         if (SearchTraits(battlerTraits, ABILITY_STAMINA)
