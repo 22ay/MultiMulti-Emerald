@@ -10799,14 +10799,20 @@ static inline uq4_12_t GetScreensModifier(struct DamageContext *ctx)
     bool32 reflect = (sideStatus & SIDE_STATUS_REFLECT) && IsBattleMovePhysical(ctx->move);
     bool32 auroraVeil = sideStatus & SIDE_STATUS_AURORA_VEIL;
 
-    if (ctx->isCrit || BattlerHasTrait(ctx->battlerAtk, ABILITY_INFILTRATOR) || gProtectStructs[ctx->battlerAtk].confusionSelfDmg)
+    if (ctx->isCrit || BattlerHasTrait(ctx->battlerAtk, ABILITY_INFILTRATOR) || BattlerHasTrait(ctx->battlerAtk, ABILITY_UNSEEN_FIST) || gProtectStructs[ctx->battlerAtk].confusionSelfDmg)
     {
         return UQ_4_12(1.0);
     }
-    if (BattlerHasTrait(ctx->battlerAtk, ABILITY_INFILTRATOR && !IsBattlerAlly(ctx->battlerAtk, ctx->battlerDef)))
+    if (BattlerHasTrait(ctx->battlerAtk, ABILITY_INFILTRATOR) && !IsBattlerAlly(ctx->battlerAtk, ctx->battlerDef))
     {
         if (ctx->updateFlags)
             RecordAbilityBattle(ctx->battlerAtk, ABILITY_INFILTRATOR);
+        return UQ_4_12(1.0);
+    }
+		if (BattlerHasTrait(ctx->battlerAtk, ABILITY_UNSEEN_FIST) && !IsBattlerAlly(ctx->battlerAtk, ctx->battlerDef))
+    {
+        if (ctx->updateFlags)
+            RecordAbilityBattle(ctx->battlerAtk, ABILITY_UNSEEN_FIST);
         return UQ_4_12(1.0);
     }
     if (reflect || lightScreen || auroraVeil)
