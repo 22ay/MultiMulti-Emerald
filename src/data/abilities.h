@@ -4010,13 +4010,16 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .aiRating = 6,
     },
 
-    [ABILITY_ZEPHYR] =
+    [ABILITY_DETERMINATION] =
     {
-        .name = _("Zephyr"),
-        .description = COMPOUND_STRING("Always under Tailwind."),
-        .longDescription = COMPOUND_STRING("This Pokémon's moves, effects\n"
-                                           "and abilities operate as if\n"
-                                           "it is under Tailwind."),
+        .name = _("Determination"),
+        .description = COMPOUND_STRING("Ups Sp.Atk if suffering."),
+        .longDescription = COMPOUND_STRING("Boosts Special Attack by\n"
+                                           "50% when the Pokémon is\n"
+                                           "afflicted by a status\n"
+                                           "condition. Frostbite's\n"
+                                           "Special Attack drop\n"
+																					 "is also ignored"),
         .aiRating = 6,
     },
 

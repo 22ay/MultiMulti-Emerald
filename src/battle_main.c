@@ -4861,10 +4861,7 @@ u32 GetBattlerTotalSpeedStat(u32 battler)
             speed += baseSpeed;
     }
 
-    // other abilities
-    if (SearchTraits(battlerTraits, ABILITY_ZEPHYR))
-        speed += baseSpeed;
-				
+    // other abilities	
 		if (SearchTraits(battlerTraits, ABILITY_STEADFAST)
      && gBattleMons[battler].hp <= (gBattleMons[battler].maxHP / 2))
         speed += baseSpeed / 2;
@@ -4957,8 +4954,8 @@ u32 GetBattlerTotalSpeedStat(u32 battler)
     }
 
     // various effects
-    if (gSideStatuses[GetBattlerSide(battler)] & SIDE_STATUS_TAILWIND)
-        speed *= 2;
+		if (GetAttackerSideStatus(battler, GetSideStatus(GetBattlerSide(battler))) & SIDE_STATUS_TAILWIND)
+		    speed *= 2;
 
     // paralysis drop
     if (gBattleMons[battler].status1 & STATUS1_PARALYSIS && !SearchTraits(battlerTraits, ABILITY_QUICK_FEET))

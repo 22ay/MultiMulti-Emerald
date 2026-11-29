@@ -4774,7 +4774,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_WIND_RIDER)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
          && CompareStat(battler, STAT_ATK, MAX_STAT_STAGE, CMP_LESS_THAN)
-         && ((gSideStatuses[GetBattlerSide(battler)] & SIDE_STATUS_TAILWIND) || SearchTraits(battlerTraits, ABILITY_ZEPHYR)))
+         && GetAttackerSideStatus(battler, GetSideStatus(GetBattlerSide(battler))) & SIDE_STATUS_TAILWIND)
         {
             effect += CommonSwitchInAbilities(battler, ABILITY_WIND_RIDER, traitCheck, BattleScript_BattlerAbilityStatRaiseOnSwitchInWindRider);
         }
@@ -4943,11 +4943,6 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
                 BtlController_EmitSpriteInvisibility(battler, B_COMM_TO_CONTROLLER, TRUE);
                 MarkBattlerForControllerExec(battler);
                 effect += CommonSwitchInAbilities(battler, ABILITY_COMMANDER, traitCheck, BattleScript_CommanderActivates);
-        }
-        if ((traitCheck = SearchTraits(battlerTraits, ABILITY_WIND_POWER)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
-         && SearchTraits(battlerTraits, ABILITY_ZEPHYR))
-        {
-            effect += CommonSwitchInAbilities(battler, ABILITY_WIND_POWER, traitCheck, BattleScript_TryZephyrWindPower_Loop);
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_MEGA_SOL)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1])
             effect += CommonSwitchInAbilities(battler, ABILITY_MEGA_SOL, traitCheck, BattleScript_MegaSolActivates);
@@ -12895,10 +12890,7 @@ u32 GetTerrain(void)
 }
 
 u32 GetAttackerTerrain(u32 battler, u32 terrain)
-{
-    if (!IsBattlerGrounded(battler))
-        return BATTLE_FIELD_NONE;
-        
+{   
     if (BattlerHasTrait(battler, ABILITY_MEGA_NATURA))
         return BATTLE_FIELD_GRASSY_TERRAIN;
 
@@ -12910,6 +12902,9 @@ u32 GetAttackerTerrain(u32 battler, u32 terrain)
 
     if (BattlerHasTrait(battler, ABILITY_MEGA_PSYCHICA))
         return BATTLE_FIELD_PSYCHIC_TERRAIN;
+				
+		if (!IsBattlerGrounded(battler))
+        return BATTLE_FIELD_NONE;
 
     return terrain;
 }
@@ -12931,6 +12926,19 @@ u32 GetAttackerFieldStatus(u32 battler, u32 fieldStatus)
         return STATUS_FIELD_TRICK_ROOM;
 
     return fieldStatus;
+}
+
+u32 GetSideStatus(u32 side)
+{
+    return gSideStatuses[side];
+}
+
+u32 GetAttackerSideStatus(u32 battler, u32 sideStatus)
+{
+    if (BattlerHasTrait(battler, ABILITY_WIND_POWER))
+        return SIDE_STATUS_TAILWIND;
+
+    return sideStatus;
 }
 
 // Gets move target before redirection effects etc. are applied
