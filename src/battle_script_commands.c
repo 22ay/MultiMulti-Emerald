@@ -6436,6 +6436,26 @@ static bool32 HandleMoveEndAbilityBlock(u32 battlerAtk, u32 battlerDef, u32 move
             }
         }
     }
+		//Rivalry now boost highest stat on faint if the foe was the same gender.TODO: Change BattleScript if need be
+		if (SearchTraits(battlerTraits, ABILITY_RIVALRY))
+    {
+        if (IsBattlerAlive(battlerAtk) && !NoAliveMonsForEitherParty() && AreBattlersOfSameGender(battlerAtk, battlerDef))
+        {
+            stat = GetHighestStatId(battlerAtk);
+            numMonsFainted = NumFaintedBattlersByAttacker(battlerAtk);
+
+            if (numMonsFainted && CompareStat(battlerAtk, stat, MAX_STAT_STAGE, CMP_LESS_THAN))
+            {
+                gLastUsedAbility = ABILITY_RIVALRY;
+                SET_STATCHANGER(stat, numMonsFainted, FALSE);
+                PREPARE_STAT_BUFFER(gBattleTextBuff1, stat);
+                gBattleScripting.animArg1 = GET_STAT_BUFF_ID(stat) + (numMonsFainted > 1 ? STAT_ANIM_PLUS2 : STAT_ANIM_PLUS1);
+                PushTraitStack(battlerAtk, ABILITY_RIVALRY);
+                BattleScriptCall(BattleScript_RaiseStatOnFaintingTargetBeastBoost);
+                effect = TRUE;
+            }
+        }
+    }
 		if (SearchTraits(battlerTraits, ABILITY_FLASH_FIRE))
 		{
 			  if (IsBattlerAlive(battlerAtk) && !NoAliveMonsForEitherParty())
