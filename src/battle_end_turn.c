@@ -250,6 +250,7 @@ static bool32 HandleEndTurnAffection(u32 battler)
 
     u16 battlerTraits[MAX_MON_TRAITS];
     if (SearchTraits(battlerTraits, ABILITY_GUTS)
+		|| SearchTraits(battlerTraits, ABILITY_DETERMINATION)
     || SearchTraits(battlerTraits, ABILITY_QUICK_FEET)
     || SearchTraits(battlerTraits, ABILITY_POISON_HEAL)
     || SearchTraits(battlerTraits, ABILITY_MARVEL_SCALE)

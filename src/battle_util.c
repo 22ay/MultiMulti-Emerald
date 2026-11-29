@@ -9984,6 +9984,10 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
     if (SearchTraits(battlerTraits, ABILITY_GUTS)
      && gBattleMons[battlerAtk].status1 & STATUS1_ANY && IsBattleMovePhysical(move))
             modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
+						
+		if (SearchTraits(battlerTraits, ABILITY_DETERMINATION)
+     && gBattleMons[battlerAtk].status1 & STATUS1_ANY && IsBattleMoveSpecial(move))
+            modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
 
     if (SearchTraits(battlerTraits, ABILITY_TRANSISTOR)
      && moveType == TYPE_ELECTRIC)
@@ -10703,7 +10707,8 @@ static inline uq4_12_t GetBurnOrFrostBiteModifier(struct DamageContext *ctx)
         return UQ_4_12(0.5);
     if (gBattleMons[ctx->battlerAtk].status1 & STATUS1_FROSTBITE
         && IsBattleMoveSpecial(ctx->move)
-        && (GetConfig(B_BURN_FACADE_DMG) < GEN_6 || moveEffect != EFFECT_FACADE))
+        && (GetConfig(B_BURN_FACADE_DMG) < GEN_6 || moveEffect != EFFECT_FACADE)
+				&& !BattlerHasTrait(ctx->battlerAtk, ABILITY_DETERMINATION))
         return UQ_4_12(0.5);
     return UQ_4_12(1.0);
 }
@@ -10716,6 +10721,7 @@ static inline uq4_12_t GetParalysisOrPoisonModifier(struct DamageContext *ctx)
     if (gBattleMons[ctx->battlerDef].status1 & STATUS1_PSN_ANY
         && IsBattleMovePhysical(ctx->move) 
 				&& !BattlerHasTrait(ctx->battlerDef, ABILITY_GUTS)
+				&& !BattlerHasTrait(ctx->battlerDef, ABILITY_DETERMINATION)
 				&& !BattlerHasTrait(ctx->battlerDef, ABILITY_TOXIC_BOOST)
 				&& !BattlerHasTrait(ctx->battlerDef, ABILITY_POISON_HEAL)
 				&& !BattlerHasTrait(ctx->battlerDef, ABILITY_QUICK_FEET)
