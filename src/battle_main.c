@@ -5511,7 +5511,7 @@ static void TryChangingTurnOrderEffects(struct BattleContext *ctx, u32 *quickCla
 
     // Battler 1
     // Quick Draw
-    if (BattlerHasTrait(battler1, ABILITY_QUICK_DRAW) && !IsBattleMoveStatus(gChosenMoveByBattler[battler1]) && quickDrawRandom[battler1])
+    if (BattlerHasTrait(battler1, ABILITY_QUICK_DRAW) && !IsBattleMoveStatus(gChosenMoveByBattler[battler1]) && (quickDrawRandom[battler1] || gDisableStructs[battler1].isFirstTurn)) //Quick Draw now always activates on first turn
         gProtectStructs[battler1].quickDraw = TRUE;
     // Quick Claw and Custap Berry
     if (!gProtectStructs[battler1].quickDraw
@@ -5521,7 +5521,7 @@ static void TryChangingTurnOrderEffects(struct BattleContext *ctx, u32 *quickCla
 
     // Battler 2
     // Quick Draw
-    if (BattlerHasTrait(battler2, ABILITY_QUICK_DRAW) && !IsBattleMoveStatus(gChosenMoveByBattler[battler2]) && quickDrawRandom[battler2])
+    if (BattlerHasTrait(battler2, ABILITY_QUICK_DRAW) && !IsBattleMoveStatus(gChosenMoveByBattler[battler2]) && (quickDrawRandom[battler2] || gDisableStructs[battler2].isFirstTurn))
         gProtectStructs[battler2].quickDraw = TRUE;
     // Quick Claw and Custap Berry
     if (!gProtectStructs[battler2].quickDraw
