@@ -10813,6 +10813,9 @@ static inline uq4_12_t GetDefenderPartnerAbilitiesModifier(u32 battlerPartnerDef
 
     if (BattlerHasTrait(battlerPartnerDef, ABILITY_FRIEND_GUARD))
         return UQ_4_12(0.5);
+    
+    if (BattlerHasTrait(battlerPartnerDef, ABILITY_GUARD_DOG))
+        return UQ_4_12(0.25);
 
     return UQ_4_12(1.0);
 }
