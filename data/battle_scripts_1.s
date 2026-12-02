@@ -5209,15 +5209,6 @@ BattleScript_FlameBodyHeal::
 	waitmessage B_WAIT_TIME_LONG
 	end2
 
-BattleScript_StaticHeal::
-	call BattleScript_AbilityPopUp
-	playanimation BS_ATTACKER, B_ANIM_SIMPLE_HEAL
-	healthbarupdate BS_ATTACKER, PASSIVE_HP_UPDATE
-	datahpupdate BS_ATTACKER, PASSIVE_HP_UPDATE
-	printstring STRINGID_ICEBODYHPGAIN
-	waitmessage B_WAIT_TIME_LONG
-	end2
-
 BattleScript_RegeneratorHeal::
 	call BattleScript_AbilityPopUp
 	playanimation BS_ATTACKER, B_ANIM_SIMPLE_HEAL

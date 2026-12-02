@@ -58,7 +58,6 @@ extern const u8 BattleScript_DamagingWeather[];
 extern const u8 BattleScript_FogEnded_Ret[];
 extern const u8 BattleScript_IceBodyHeal[];
 extern const u8 BattleScript_FlameBodyHeal[];
-extern const u8 BattleScript_StaticHeal[];
 extern const u8 BattleScript_DamagingTerrain[];
 extern const u8 BattleScript_ExtraMoveActivates[];
 extern const u8 BattleScript_AgileFeatherActivates[];

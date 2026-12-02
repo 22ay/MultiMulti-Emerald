@@ -5185,20 +5185,6 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
                 effect++;
                 break;
             }
-            else if ((traitCheck = SearchTraits(battlerTraits, ABILITY_STATIC)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
-            && (GetAttackerTerrain(battler, GetTerrain()) & (BATTLE_FIELD_ELECTRIC_TERRAIN))
-            && !IsBattlerAtMaxHp(battler)
-            && gBattleMons[battler].volatiles.semiInvulnerable != STATE_UNDERGROUND
-            && gBattleMons[battler].volatiles.semiInvulnerable != STATE_UNDERWATER
-            && !gBattleMons[battler].volatiles.healBlock)
-            {
-                gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1] = TRUE;
-                PushTraitStack(battler, ABILITY_STATIC);
-                BattleScriptExecute(BattleScript_StaticHeal);
-                SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 16);
-                effect++;
-                break;
-            }
             if ((traitCheck = SearchTraits(battlerTraits, ABILITY_RAIN_DISH)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
              && (GetAttackerWeather(battler, GetWeather()) & B_WEATHER_RAIN)
              && !IsBattlerAtMaxHp(battler)
@@ -5995,8 +5981,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             }
         }
 
-        if (SearchTraits(battlerTraits, ABILITY_STATIC)
-        && (GetConfig(B_ABILITY_TRIGGER_CHANCE) >= GEN_4 ? RandomPercentage(RNG_STATIC, 30) : RandomChance(RNG_STATIC, 1, 3)))
+        if (SearchTraits(battlerTraits, ABILITY_STATIC))
         {
             paralysisAbility = ABILITY_STATIC;
             tryParalysis = TRUE;
@@ -6042,16 +6027,26 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
         && IsBattlerAlive(gBattlerAttacker)
         && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
         && IsBattlerTurnDamaged(gBattlerTarget)
-        && CanBeParalyzed(gBattlerTarget, gBattlerAttacker)
         && !CanBattlerAvoidContactEffects(gBattlerAttacker, gBattlerTarget, move))
         {
-            gEffectBattler = gBattlerAttacker;
-            gBattleScripting.battler = gBattlerTarget;
-            gBattleScripting.moveEffect = MOVE_EFFECT_PARALYSIS;
-            gLastUsedAbility = paralysisAbility;
-            PushTraitStack(battler, gLastUsedAbility);
-            BattleScriptCall(BattleScript_AbilityStatusEffectDef);
-            effect++;
+          if (RandomPercentage(RNG_STATIC, 30) && CanBeParalyzed(gBattlerTarget, gBattlerAttacker))
+            {
+                gEffectBattler = gBattlerAttacker;
+                gBattleScripting.battler = gBattlerTarget;
+                gBattleScripting.moveEffect = MOVE_EFFECT_PARALYSIS;
+                gLastUsedAbility = paralysisAbility;
+                PushTraitStack(battler, gLastUsedAbility);
+                BattleScriptCall(BattleScript_AbilityStatusEffectDef);
+                effect++;
+            }
+          else if (GetAttackerTerrain(gBattlerTarget, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN)
+            {
+                SetPassiveDamageAmount(gBattlerAttacker, GetNonDynamaxMaxHP(gBattlerAttacker) / (B_ROUGH_SKIN_DMG >= GEN_4 ? 8 : 16));
+                gLastUsedAbility = ABILITY_STATIC;
+                PushTraitStack(battler, ABILITY_STATIC);
+                BattleScriptCall(BattleScript_RoughSkinActivates);
+                effect++;
+            }
         }
         else if (tryBurn
          && IsBattlerAlive(gBattlerAttacker)
@@ -6926,6 +6921,33 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             effect++;
         }
 				s32 extraDamage = 0;
+				else if (SearchTraits(battlerTraits, ABILITY_STATIC)
+         && IsBattlerAlive(gBattlerTarget)
+         && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+         && !CanBattlerAvoidContactEffects(gBattlerAttacker, gBattlerTarget, move)
+         && IsBattlerTurnDamaged(gBattlerTarget)) //offensive version
+        {
+            /*The goal here is either paralysis or rough skin effect occurs, and if the target cannot be paralyzed,
+            the target should take damage if electric terrain is up. TODO: Debug later */
+            if (CanBeParalyzed(gBattlerAttacker, gBattlerTarget) && RandomPercentage(RNG_STATIC, 30))
+            {
+                gEffectBattler = gBattlerTarget;
+                gBattleScripting.battler = gBattlerAttacker;
+                gBattleScripting.moveEffect = MOVE_EFFECT_PARALYSIS;
+                gLastUsedAbility = ABILITY_STATIC;
+                PushTraitStack(gBattlerAttacker, ABILITY_STATIC);
+                BattleScriptCall(BattleScript_AbilityStatusEffectAtk);
+                effect++;
+            }
+            else if (GetAttackerTerrain(gBattlerAttacker, GetTerrain()) & (BATTLE_FIELD_ELECTRIC_TERRAIN))
+            {
+                extraDamage += (GetNonDynamaxMaxHP(gBattlerTarget) / (B_ROUGH_SKIN_DMG >= GEN_4 ? 8 : 16));
+                gLastUsedAbility = ABILITY_STATIC;
+                PushTraitStack(gBattlerAttacker, ABILITY_STATIC);
+                BattleScriptCall(BattleScript_RoughSkinActivates);
+                effect++;
+            }
+        }
 				else if (SearchTraits(battlerTraits, ABILITY_ROUGH_SKIN) //offensive version
          && IsBattlerAlive(gBattlerTarget)
          && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
