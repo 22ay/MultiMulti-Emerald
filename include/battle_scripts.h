@@ -65,6 +65,7 @@ extern const u8 BattleScript_RegeneratorHeal[];
 extern const u8 BattleScript_HoneyGatherHeal[];
 extern const u8 BattleScript_VitalSpiritHeal[];
 extern const u8 BattleScript_VoltAbsorbDrain[];
+extern const u8 BattleScript_SwitchInHeal[];
 extern const u8 BattleScript_OverworldStatusStarts[];
 extern const u8 BattleScript_OverworldWeatherStarts[];
 extern const u8 BattleScript_OverworldTerrain[];

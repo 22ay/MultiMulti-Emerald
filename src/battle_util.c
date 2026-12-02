@@ -5028,6 +5028,22 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
 					  effect += CommonSwitchInAbilities(battler, ABILITY_MOTOR_DRIVE, traitCheck, BattleScript_LightningRodCharge);
 				}
+				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_VOLT_ABSORB)) && !gSpecialStatuses[battler].switchinTraitDone[traitCheck - 1]
+				&& GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN)
+				{
+					  gBattlerAttacker = battler;
+					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
+					  SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 3);
+					  effect += CommonSwitchInAbilities(battler, ABILITY_VOLT_ABSORB, traitCheck, BattleScript_SwitchInHeal);
+				}
+				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_WATER_ABSORB)) && !gSpecialStatuses[battler].switchinTraitDone[traitCheck - 1]
+				&& GetAttackerWeather(battler, GetWeather()) & B_WEATHER_RAIN)
+				{
+					  gBattlerAttacker = battler;
+					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
+					  SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 3);
+					  effect += CommonSwitchInAbilities(battler, ABILITY_WATER_ABSORB, traitCheck, BattleScript_SwitchInHeal);
+				}
 				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_SHADOW_TAG)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
 				&& !gSpecialStatuses[battler].extraMoveUsed)
 				{
@@ -6815,36 +6831,6 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             PushTraitStack(battler, ABILITY_OWN_TEMPO);
             BattleScriptExecute(BattleScript_ExtraMoveActivates);
             effect++;
-				}
-				else if (SearchTraits(battlerTraits, ABILITY_VOLT_ABSORB)
-				&& IsBattlerAlive(gBattlerTarget)
-				&& !IsBattlerAtMaxHp(gBatllerAttacker)
-				&& !gProtectStructs[gBattlerAttacker].confusionSelfDmg
-				&& IsBattlerTurnDamaged(gBattlerTarget)
-				&& IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_ELECTRIC)
-				&& !gBattleMons[battler].volatiles.healBlock)
-				{
-					  gBattlerAttacker = battler;
-						gBattlerTarget = gBattleStruct->moveTarget[battler];
-					  PushTraitStack(battler, ABILITY_VOLT_ABSORB);
-					  BattleScriptExecute(BattleScript_VoltAbsorbDrain);
-						SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 4);
-					  effect++;
-				}
-				else if (SearchTraits(battlerTraits, ABILITY_WATER_ABSORB)
-				&& IsBattlerAlive(gBattlerTarget)
-				&& !IsBattlerAtMaxHp(gBatllerAttacker)
-				&& !gProtectStructs[gBattlerAttacker].confusionSelfDmg
-				&& IsBattlerTurnDamaged(gBattlerTarget)
-				&& IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_WATER)
-				&& !gBattleMons[battler].volatiles.healBlock)
-				{
-					  gBattlerAttacker = battler;
-						gBattlerTarget = gBattleStruct->moveTarget[battler];
-					  PushTraitStack(battler, ABILITY_WATER_ABSORB);
-					  BattleScriptExecute(BattleScript_VoltAbsorbDrain);
-						SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 4);
-					  effect++;
 				}
 				else if (SearchTraits(battlerTraits, ABILITY_GLUTTONY)
 				&& IsBattlerAlive(gBattlerTarget)
@@ -9313,12 +9299,6 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
 
     if ((SearchTraits(battlerTraits, ABILITY_ARCANA) || SearchTraits(battlerTraits, ABILITY_DOWN_RANGE)) && IsBattleMoveSpecial(move))
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.2));
-				
-		if (SearchTraits(battlerTraits, ABILITY_VOLT_ABSORB) && IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_ELECTRIC))
-		    modifier = uq4_12_multiply(modifier, UQ_4_12(2.0));
-				
-		if ((SearchTraits(battlerTraits, ABILITY_WATER_ABSORB) || SearchTraits(battlerTraits, ABILITY_SUCTION_CUPS)) && IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_WATER))
-		    modifier = uq4_12_multiply(modifier, UQ_4_12(2.0));
 				
 		if (SearchTraits(battlerTraits, ABILITY_MAGNET_PULL) && IS_BATTLER_OF_TYPE(gBattlerTarget, TYPE_STEEL))
 		    modifier = uq4_12_multiply(modifier, UQ_4_12(2.0));
