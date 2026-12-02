@@ -9705,76 +9705,6 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
             atkStage = gBattleMons[battlerAtk].statStages[STAT_SPDEF];
         }
     }
-    else if (moveEffect == EFFECT_WATERFALL)
-    {
-        if (IsBattleMovePhysical(move))
-        {
-            atkStat = gBattleMons[battlerAtk].attack + (gBattleMons[battlerAtk].speed * 0.5);
-            atkStage = gBattleMons[battlerAtk].statStages[STAT_ATK];
-        }
-        else
-        {
-            atkStat = gBattleMons[battlerAtk].spAttack + (gBattleMons[battlerAtk].speed * 0.5);
-            atkStage = gBattleMons[battlerAtk].statStages[STAT_SPATK];
-        }
-    }
-    else if (entry && entry->attackStatMode != SIG_ATKSTAT_NORMAL)
-    {
-        switch (entry->attackStatMode)
-        {
-        case SIG_ATKSTAT_HIGHEST_OFFENSIVE:
-            if (highestAttackStat == STAT_ATK)
-            {
-                atkStat  = gBattleMons[battlerAtk].attack + (gBattleMons[battlerAtk].spAttack * 0.75);
-                atkStage = gBattleMons[battlerAtk].statStages[STAT_ATK];
-            }
-            else
-            {
-                atkStat  = gBattleMons[battlerAtk].spAttack + (gBattleMons[battlerAtk].attack * 0.75);
-                atkStage = gBattleMons[battlerAtk].statStages[STAT_SPATK];
-            }
-            break;
-
-        case SIG_ATKSTAT_DEFENSIVE:
-            if (IsBattleMovePhysical(move))
-            {
-                atkStat  = gBattleMons[battlerAtk].attack + (gBattleMons[battlerAtk].defense * 0.75);
-                atkStage = gBattleMons[battlerAtk].statStages[STAT_ATK];
-            }
-            else
-            {
-                atkStat  = gBattleMons[battlerAtk].spAttack + (gBattleMons[battlerAtk].spDefense * 0.75);
-                atkStage = gBattleMons[battlerAtk].statStages[STAT_SPATK];
-            }
-            break;
-
-        case SIG_ATKSTAT_SPEED:
-            if (IsBattleMovePhysical(move))
-            {
-                atkStat  = gBattleMons[battlerAtk].attack + (gBattleMons[battlerAtk].speed * 0.75);
-                atkStage = gBattleMons[battlerAtk].statStages[STAT_ATK];
-            }
-            else
-            {
-                atkStat  = gBattleMons[battlerAtk].spAttack + (gBattleMons[battlerAtk].speed * 0.75);
-                atkStage = gBattleMons[battlerAtk].statStages[STAT_SPATK];
-            }
-            break;
-
-        default: //failsafe, will never actually run
-            if (IsBattleMovePhysical(move))
-            {
-                atkStat  = gBattleMons[battlerAtk].attack;
-                atkStage = gBattleMons[battlerAtk].statStages[STAT_ATK];
-            }
-            else
-            {
-                atkStat  = gBattleMons[battlerAtk].spAttack;
-                atkStage = gBattleMons[battlerAtk].statStages[STAT_SPATK];
-            }
-            break;
-        }
-    }
     else if (BattlerHasTrait(battlerAtk, ABILITY_EQUILIBRIUM))
     {
 		if (highestAttackStat == STAT_ATK)
@@ -9805,45 +9735,6 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
     {
 		atkStat  = gBattleMons[battlerAtk].speed;
         atkStage = gBattleMons[battlerAtk].statStages[STAT_SPEED];
-    }
-    else if (BattlerHasTrait(battlerAtk, ABILITY_BLITZ))
-    {
-		if (IsBattleMovePhysical(move))
-        {
-            atkStat  = gBattleMons[battlerAtk].attack + (gBattleMons[battlerAtk].speed * 0.5);
-            atkStage = gBattleMons[battlerAtk].statStages[STAT_ATK];
-        }
-        else
-        {
-            atkStat  = gBattleMons[battlerAtk].spAttack + (gBattleMons[battlerAtk].speed * 0.5);
-            atkStage = gBattleMons[battlerAtk].statStages[STAT_SPATK];
-        }
-    }
-    else if (BattlerHasTrait(battlerAtk, ABILITY_JUGGERNAUT) || BattlerHasTrait(battlerAtk, ABILITY_BASTION))
-    {
-		if (IsBattleMovePhysical(move))
-        {
-            atkStat  = gBattleMons[battlerAtk].attack + (gBattleMons[battlerAtk].defense * 0.5);
-            atkStage = gBattleMons[battlerAtk].statStages[STAT_ATK];
-        }
-        else
-        {
-            atkStat  = gBattleMons[battlerAtk].spAttack + (gBattleMons[battlerAtk].spDefense * 0.5);
-            atkStage = gBattleMons[battlerAtk].statStages[STAT_SPATK];
-        }
-    }
-    else if (BattlerHasTrait(battlerAtk, ABILITY_REDIRECTION))
-    {
-		if (IsBattleMovePhysical(move))
-        {
-            atkStat  = gBattleMons[battlerAtk].attack + (gBattleMons[battlerDef].attack * 0.5);
-            atkStage = gBattleMons[battlerAtk].statStages[STAT_ATK];
-        }
-        else
-        {
-            atkStat  = gBattleMons[battlerAtk].spAttack + (gBattleMons[battlerDef].spAttack * 0.5);
-            atkStage = gBattleMons[battlerAtk].statStages[STAT_SPATK];
-        }
     }
     else if (BattlerHasTrait(battlerAtk, ABILITY_BRUTE_FORCE) && IsBattleMoveSpecial(move))
     {
@@ -9881,6 +9772,71 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
 		// mons with Keen Eye have the total accuracy stat added to their attacking stat
 		if (BattlerHasTrait(battlerAtk, ABILITY_KEEN_EYE))
 		    atkStat += GetTotalAccuracy(battlerAtk, battlerDef, move);
+		    
+		/*The abilities/effects below simply add to the total atkStat, similar to Keen Eye above. They were intially in the above
+		If Else chain, but with the way it is now, it allows for potential stacking*/
+		
+		if (entry && entry->attackStatMode != SIG_ATKSTAT_NORMAL)
+    {
+        switch (entry->attackStatMode)
+        {
+        case SIG_ATKSTAT_HIGHEST_OFFENSIVE:
+            if (highestAttackStat == STAT_ATK)
+            {
+                atkStat += (gBattleMons[battlerAtk].attack * 0.5);
+            }
+            else
+            {
+                atkStat += (gBattleMons[battlerAtk].spAttack * 0.5);
+            }
+            break;
+
+        case SIG_ATKSTAT_DEFENSIVE:
+            if (IsBattleMovePhysical(move))
+            {
+                atkStat += (gBattleMons[battlerAtk].defense * 0.5);
+            }
+            else
+            {
+                atkStat += (gBattleMons[battlerAtk].spDefense * 0.5);
+            }
+            break;
+
+        case SIG_ATKSTAT_SPEED:
+            atkStat += (gBattleMons[battlerAtk].speed * 0.5);
+            break;
+
+        default: //failsafe, will never actually run
+            if (IsBattleMovePhysical(move))
+            {
+                atkStat = gBattleMons[battlerAtk].attack;
+            }
+            else
+            {
+                atkStat = gBattleMons[battlerAtk].spAttack;
+            }
+            break;
+        }
+    }
+    	
+		if (BattlerHasTrait(battlerAtk, ABILITY_BLITZ) || moveEffect == EFFECT_WATERFALL)
+		    atkStat += (gBattleMons[battlerAtk].speed * 0.5)
+				
+		if (BattlerHasTrait(battlerAtk, ABILITY_JUGGERNAUT) || BattlerHasTrait(battlerAtk, ABILITY_BASTION))
+		{
+			if (IsBattleMovePhysical(move))
+		    atkStat += (gBattleMons[battlerAtk].defense * 0.5)
+			else
+			  atkStat += (gBattleMons[battlerAtk].spDefense * 0.5)
+		}
+		
+		if (BattlerHasTrait(battlerAtk, ABILITY_REDIRECTION))
+		{
+			if (IsBattleMovePhysical(move))
+		    atkStat += (gBattleMons[battlerDef].attack * 0.5)
+			else
+			  atkStat += (gBattleMons[battlerDef].spAttack * 0.5)
+		}
 
     atkStat *= gStatStageRatios[atkStage][0];
     atkStat /= gStatStageRatios[atkStage][1];
