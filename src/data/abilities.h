@@ -4000,13 +4000,13 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .aiRating = 6,
     },
 
-    [ABILITY_GLITCHED] =
+    [ABILITY_GOLIATH] =
     {
-        .name = _("Glitched"),
-        .description = COMPOUND_STRING("Effectiveness is reversed."),
-        .longDescription = COMPOUND_STRING("Type effectiveness is\n"
-                                           "reversed for this\n"
-                                           "Pokémon."),
+        .name = _("Goliath"),
+        .description = COMPOUND_STRING("HP is added to stats."),
+        .longDescription = COMPOUND_STRING("33% of this Pokémon's HP\n"
+                                           "stat is added to it's\n"
+                                           "other stats."),
         .aiRating = 6,
     },
 

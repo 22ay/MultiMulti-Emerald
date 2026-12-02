@@ -9761,19 +9761,8 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
             atkStage = gBattleMons[battlerAtk].statStages[STAT_SPATK];
         }
     }
-
-
-    // critical hits ignore attack stat's stage drops
-    if (ctx->isCrit && atkStage < DEFAULT_STAT_STAGE)
-        atkStage = DEFAULT_STAT_STAGE;
-    // pokemon with unaware ignore attack stat changes while taking damage
-    if (BattlerHasTrait(battlerDef, ABILITY_UNAWARE))
-        atkStage = DEFAULT_STAT_STAGE;
-		// mons with Keen Eye have the total accuracy stat added to their attacking stat
-		if (BattlerHasTrait(battlerAtk, ABILITY_KEEN_EYE))
-		    atkStat += GetTotalAccuracy(battlerAtk, battlerDef, move);
 		    
-		/*The abilities/effects below simply add to the total atkStat, similar to Keen Eye above. They were intially in the above
+		/*The abilities/effects below simply add to the total atkStat. They were intially in the above
 		If Else chain, but with the way it is now, it allows for potential stacking*/
 		
 		if (entry && entry->attackStatMode != SIG_ATKSTAT_NORMAL)
@@ -9818,25 +9807,38 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
             break;
         }
     }
+    
+    if (BattlerHasTrait(battlerAtk, ABILITY_KEEN_EYE))
+		    atkStat += GetTotalAccuracy(battlerAtk, battlerDef, move);
     	
 		if (BattlerHasTrait(battlerAtk, ABILITY_BLITZ) || moveEffect == EFFECT_WATERFALL)
-		    atkStat += (gBattleMons[battlerAtk].speed * 0.5)
+		    atkStat += (gBattleMons[battlerAtk].speed * 0.5);
 				
 		if (BattlerHasTrait(battlerAtk, ABILITY_JUGGERNAUT) || BattlerHasTrait(battlerAtk, ABILITY_BASTION))
 		{
 			if (IsBattleMovePhysical(move))
-		    atkStat += (gBattleMons[battlerAtk].defense * 0.5)
+		    atkStat += (gBattleMons[battlerAtk].defense * 0.5);
 			else
-			  atkStat += (gBattleMons[battlerAtk].spDefense * 0.5)
+			  atkStat += (gBattleMons[battlerAtk].spDefense * 0.5);
 		}
 		
 		if (BattlerHasTrait(battlerAtk, ABILITY_REDIRECTION))
 		{
 			if (IsBattleMovePhysical(move))
-		    atkStat += (gBattleMons[battlerDef].attack * 0.5)
+		    atkStat += (gBattleMons[battlerDef].attack * 0.5);
 			else
-			  atkStat += (gBattleMons[battlerDef].spAttack * 0.5)
+			  atkStat += (gBattleMons[battlerDef].spAttack * 0.5);
 		}
+		
+		if (BattlerHasTrait(battlerAtk, ABILITY_GOLIATH))
+		    atkStat += (gBattleMons[battlerAtk].hp * 0.33);
+
+    // critical hits ignore attack stat's stage drops
+    if (ctx->isCrit && atkStage < DEFAULT_STAT_STAGE)
+        atkStage = DEFAULT_STAT_STAGE;
+    // pokemon with unaware ignore attack stat changes while taking damage
+    if (BattlerHasTrait(battlerDef, ABILITY_UNAWARE))
+        atkStage = DEFAULT_STAT_STAGE;
 
     atkStat *= gStatStageRatios[atkStage][0];
     atkStat /= gStatStageRatios[atkStage][1];
@@ -10195,7 +10197,6 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
             }
         }
     }
-
     else if (BattlerHasTrait(battlerDef, ABILITY_IMPULSE))
     {
         if (IsBattleMovePhysical(move) || moveEffect == EFFECT_PSYSHOCK)
@@ -10209,43 +10210,6 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
             defStat = gBattleMons[battlerDef].speed;
             usesDefStat = FALSE;
             defStage = gBattleMons[battlerDef].statStages[STAT_SPEED];
-        }
-    }
-    else if (BattlerHasTrait(battlerDef, ABILITY_TWINKLE_TOES))
-    {
-        if (IsBattleMovePhysical(move) || moveEffect == EFFECT_PSYSHOCK)
-        {
-            if (gFieldStatuses & STATUS_FIELD_WONDER_ROOM)
-            {
-                defStat = gBattleMons[battlerDef].spDefense + (gBattleMons[battlerDef].speed * 0.5);
-                usesDefStat = FALSE;
-                defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
-								physDef = defStat;
-            }
-            else
-            {
-                defStat = gBattleMons[battlerDef].defense + (gBattleMons[battlerDef].speed * 0.5);
-                usesDefStat = TRUE;
-                defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
-								physDef = defStat;
-            }
-        }
-        else
-        {
-            if (gFieldStatuses & STATUS_FIELD_WONDER_ROOM)
-            {
-                defStat = gBattleMons[battlerDef].defense + (gBattleMons[battlerDef].speed * 0.5);
-                usesDefStat = TRUE;
-                defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
-								specDef = defStat;
-            }
-            else
-            {
-                defStat = gBattleMons[battlerDef].spDefense + (gBattleMons[battlerDef].speed * 0.5);
-                usesDefStat = FALSE;
-                defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
-								specDef = defStat;
-            }
         }
     }
     else if (BattlerHasTrait(battlerDef, ABILITY_ALL_MIGHT))
@@ -10265,43 +10229,6 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
 						specDef = defStat;
         }
     }
-    else if (BattlerHasTrait(battlerDef, ABILITY_BRAWNY))
-    {
-        if (IsBattleMovePhysical(move) || moveEffect == EFFECT_PSYSHOCK)
-        {
-            if (gFieldStatuses & STATUS_FIELD_WONDER_ROOM)
-            {
-                defStat = gBattleMons[battlerDef].spDefense + (gBattleMons[battlerDef].attack * 0.5);
-                usesDefStat = FALSE;
-                defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
-								physDef = defStat;
-            }
-            else
-            {
-                defStat = gBattleMons[battlerDef].defense + (gBattleMons[battlerDef].attack * 0.5);
-                usesDefStat = TRUE;
-                defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
-								physDef = defStat;
-            }
-        }
-        else
-        {
-            if (gFieldStatuses & STATUS_FIELD_WONDER_ROOM)
-            {
-                defStat = gBattleMons[battlerDef].defense;
-                usesDefStat = TRUE;
-                defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
-								specDef = defStat;
-            }
-            else
-            {
-                defStat = gBattleMons[battlerDef].spDefense;
-                usesDefStat = FALSE;
-                defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
-								specDef = defStat;
-            }
-        }
-    }
     else if (BattlerHasTrait(battlerDef, ABILITY_MIND_OVER_MATTER) || BattlerHasTrait(battlerDef, ABILITY_VANTAGE_POINT))
     {
         if (IsBattleMovePhysical(move) || moveEffect == EFFECT_PSYSHOCK)
@@ -10317,43 +10244,6 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
             usesDefStat = FALSE;
             defStage = gBattleMons[battlerDef].statStages[STAT_SPATK];
 						specDef = defStat;
-        }
-    }
-    else if (BattlerHasTrait(battlerDef, ABILITY_OUTRANGED))
-    {
-        if (IsBattleMovePhysical(move) || moveEffect == EFFECT_PSYSHOCK)
-        {
-            if (gFieldStatuses & STATUS_FIELD_WONDER_ROOM)
-            {
-                defStat = gBattleMons[battlerDef].spDefense;
-                usesDefStat = FALSE;
-                defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
-								physDef = defStat;
-            }
-            else
-            {
-                defStat = gBattleMons[battlerDef].defense;
-                usesDefStat = TRUE;
-                defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
-								physDef = defStat;
-            }
-        }
-        else
-        {
-            if (gFieldStatuses & STATUS_FIELD_WONDER_ROOM)
-            {
-                defStat = gBattleMons[battlerDef].defense + (gBattleMons[battlerDef].spAttack * 0.5);
-                usesDefStat = TRUE;
-                defStage = gBattleMons[battlerDef].statStages[STAT_DEF];
-								specDef = defStat;
-            }
-            else
-            {
-                defStat = gBattleMons[battlerDef].spDefense + (gBattleMons[battlerDef].spAttack * 0.5);
-                usesDefStat = FALSE;
-                defStage = gBattleMons[battlerDef].statStages[STAT_SPDEF];
-								specDef = defStat;
-            }
         }
     }
     else if (moveEffect == EFFECT_PSYSHOCK || IsBattleMovePhysical(move)) // uses defense stat instead of sp.def
@@ -10393,6 +10283,23 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
     if (B_EXPLOSION_DEFENSE < GEN_5 && (moveEffect == EFFECT_EXPLOSION
                                      || moveEffect == EFFECT_MISTY_EXPLOSION))
         defStat /= 2;
+        
+    // Just like with CalcAttackStat, the abilities below will add to final defStat, allowing for potential stacking  
+    if (BattlerHasTrait(battlerDef, ABILITY_GOLIATH))
+        defStat += (gBattleMons[battlerDef].hp * 0.33);
+    if (BattlerHasTrait(battlerDef, ABILITY_TWINKLE_TOES))
+        defStat += (gBattleMons[battlerDef].speed * 0.5);
+    if (BattlerHasTrait(battlerDef, ABILITY_BRAWNY))
+        {
+          if (IsBattleMovePhysical(move) || moveEffect == EFFECT_PSYSHOCK)
+             defStat += (gBattleMons[battlerDef].attack * 0.5);
+        }
+    if (BattlerHasTrait(battlerDef, ABILITY_OUTRANGED))
+        {
+          if (IsBattleMoveSpecial(move) && moveEffect != EFFECT_PSYSHOCK)
+             defStat += (gBattleMons[battlerDef].spAttack * 0.5);
+        }
+        
     // critical hits ignore positive stat changes
     if (ctx->isCrit && defStage > DEFAULT_STAT_STAGE)
         defStage = DEFAULT_STAT_STAGE;
