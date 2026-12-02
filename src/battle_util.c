@@ -12925,7 +12925,7 @@ u32 GetAttackerFieldStatus(u32 battler, u32 fieldStatus)
     if (BattlerHasTrait(battler, ABILITY_ATLAS))
         return STATUS_FIELD_GRAVITY;
 
-    if (BattlerHasTrait(battler, ABILITY_GLITCHED))
+    if (BattlerHasTrait(battler, ABILITY_CONTRARY))
         return STATUS_FIELD_INVERSE_ROOM;
 
     if (BattlerHasTrait(battler, ABILITY_SLOW_AND_STEADY))
