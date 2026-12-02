@@ -593,8 +593,7 @@ struct PartyState
     u32 changedSpecies:11; // For forms when multiple mons can change into the same pokemon.
     u32 sentOut:1;
     u32 onlyOnce:1; //Makes more sense to make multiple of these for future abilities, but might not need to if those abilities won't overlap anyway
-		u32 anticipationProtect:2; //For new Anticipation effect. It can block certain moves up to two times
-    u32 padding:6;
+    u32 padding:8;
     u16 usedHeldItems[MAX_MON_ITEMS];
 };
 
