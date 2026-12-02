@@ -6569,33 +6569,13 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 		    else if (SearchTraits(battlerTraits, ABILITY_UNNERVE)
          && IsBattlerAlive(gBattlerTarget)
          && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
-         && RandomChance(RNG_STENCH, 1, 15)
+         && (RandomChance(RNG_STENCH, 1, 15) || (SearchTraits(battlerTraits, ABILITY_HORRIFY) && gDisableStructs[gBattlerAttacker].isFirstTurn)) //With Horrify, Unnerve flinches 1st turn
          && IsBattlerTurnDamaged(gBattlerTarget)
          && !MoveHasAdditionalEffect(gCurrentMove, MOVE_EFFECT_FLINCH))
         {
             SetMoveEffect(gBattlerAttacker, gBattlerTarget, MOVE_EFFECT_FLINCH, gBattlescriptCurrInstr, EFFECT_PRIMARY);
             effect++;
         }
-				else if (SearchTraits(battlerTraits, ABILITY_INTIMIDATE)
-				 && IsBattlerAlive(gBattlerTarget)
-				 && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
-				 && IsBattlerTurnDamaged(gBattlerTarget)
-				 && CompareStat(gBattlerTarget, STAT_ATK, MIN_STAT_STAGE, CMP_GREATER_THAN)
-				 && !IsBattlerAtMaxHp(gBattlerTarget))
-				{
-					  SetMoveEffect(gBattlerAttacker, gBattlerTarget, MOVE_EFFECT_ATK_MINUS_1, gBattlescriptCurrInstr, EFFECT_PRIMARY);
-					  effect++;
-				}
-				else if (SearchTraits(battlerTraits, ABILITY_HORRIFY)
-				 && IsBattlerAlive(gBattlerTarget)
-				 && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
-				 && IsBattlerTurnDamaged(gBattlerTarget)
-				 && CompareStat(gBattlerTarget, STAT_SPATK, MIN_STAT_STAGE, CMP_GREATER_THAN)
-				 && !IsBattlerAtMaxHp(gBattlerTarget))
-				{
-					  SetMoveEffect(gBattlerAttacker, gBattlerTarget, MOVE_EFFECT_SP_ATK_MINUS_1, gBattlescriptCurrInstr, EFFECT_PRIMARY);
-					  effect++;
-				}
 				else if (SearchTraits(battlerTraits, ABILITY_PRESSURE)
 				 && IsBattlerAlive(gBattlerTarget)
 				 && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
@@ -10394,6 +10374,10 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
     if (SearchTraits(battlerTraits, ABILITY_BATTLE_ARMOR) && usesDefStat)
     {
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.3));
+    }
+    if (SearchTraits(battlerTraits, ABILITY_INTIMIDATE) && SearchTraits(battlerTraits, ABILITY_GUARD_DOG) && usesDefStat)
+    {
+        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5)); //Pairing Intimidate and Guard Dog boost Defense by 1.5
     }
 		if (SearchTraits(battlerTraits, ABILITY_COTTON_DOWN) && usesDefStat)
     {
