@@ -9325,7 +9325,8 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
     if (SearchTraits(battlerTraits, ABILITY_TECHNICIAN) && basePower <= 60)
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.5));
 
-    if (SearchTraits(battlerTraits, ABILITY_ARROGANCE) && IsBattlerAtMaxHp(battlerAtk))
+    if (SearchTraits(battlerTraits, ABILITY_ARROGANCE) && (IsBattlerAtMaxHp(battlerAtk)
+    || SearchTraits(battlerTraits, ABILITY_MOXIE) || SearchTraits(battlerTraits, ABILITY_HUBRIS)))
         modifier = uq4_12_multiply(modifier, UQ_4_12(2.0));
 
     if (SearchTraits(battlerTraits, ABILITY_BRUTE_FORCE) && IsBattleMovePhysical(move))
