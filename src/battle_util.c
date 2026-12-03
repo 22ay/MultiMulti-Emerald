@@ -8809,12 +8809,17 @@ static inline u32 IsFieldWaterSportAffected(enum Type moveType)
     return FALSE;
 }
 
-u32 GetSignatureBasePower(u32 battler, u32 move, u32 basePower)
+u32 GetSignatureBasePower(struct DamageContext *ctx)
 {
     u32 i, j;
     u32 weight, hpFraction, speed;
+    
+    u32 battlerAtk = ctx->battlerAtk;
+    u32 battlerDef = ctx->battlerDef;
+    u32 move = ctx->move;
+    u32 basePower = GetMovePower(move);
 
-    const struct SignatureMoveEntry *entry = GetSignatureMoveEntry(GET_BASE_SPECIES_ID(gBattleMons[battler].species), move);
+    const struct SignatureMoveEntry *entry = GetSignatureMoveEntry(GET_BASE_SPECIES_ID(gBattleMons[battlerAtk].species), move);
 
     if (entry && entry->basePower != 0)
         basePower = entry->basePower;
@@ -8825,7 +8830,7 @@ u32 GetSignatureBasePower(u32 battler, u32 move, u32 basePower)
         {
             case SIG_PWRFORMULA_REVERSAL:
             {
-                hpFraction = GetScaledHPFraction(gBattleMons[gBattlerAttacker].hp, gBattleMons[gBattlerAttacker].maxHP, 48);
+                hpFraction = GetScaledHPFraction(gBattleMons[battlerAtk].hp, gBattleMons[battlerAtk].maxHP, 48);
                 for (i = 0; i < sizeof(sFlailHpScaleToPowerTable); i += 2)
                 {
                     if (hpFraction <= sFlailHpScaleToPowerTable[i])
@@ -8836,12 +8841,12 @@ u32 GetSignatureBasePower(u32 battler, u32 move, u32 basePower)
 
             case SIG_PWRFORMULA_WATERSPOUT:
             {
-                return gBattleMons[gBattlerAttacker].hp * 150 / gBattleMons[gBattlerAttacker].maxHP;
+                return gBattleMons[battlerAtk].hp * 150 / gBattleMons[battlerAtk].maxHP;
             }
 
             case SIG_PWRFORMULA_ELECTRO_BALL:
             {
-                speed = GetBattlerTotalSpeedStat(gBattlerAttacker) / GetBattlerTotalSpeedStat(gBattlerTarget);
+                speed = GetBattlerTotalSpeedStat(battlerAtk) / GetBattlerTotalSpeedStat(battlerDef);
                 if (speed >= ARRAY_COUNT(sSpeedDiffPowerTable))
                     speed = ARRAY_COUNT(sSpeedDiffPowerTable) - 1;
                 return sSpeedDiffPowerTable[speed];
@@ -8849,14 +8854,14 @@ u32 GetSignatureBasePower(u32 battler, u32 move, u32 basePower)
 
             case SIG_PWRFORMULA_GYRO_BALL:
             {
-                u32 attackerSpeed = GetBattlerTotalSpeedStat(gBattlerAttacker);
+                u32 attackerSpeed = GetBattlerTotalSpeedStat(battlerAtk);
                 if (attackerSpeed == 0)
                 {
                     return 1;
                 }
                 else
                 {
-                    basePower = ((25 * GetBattlerTotalSpeedStat(gBattlerTarget)) / attackerSpeed) + 1;
+                    basePower = ((25 * GetBattlerTotalSpeedStat(battlerDef)) / attackerSpeed) + 1;
                     if (basePower > 150)
                         return 150;
                     else
@@ -8866,7 +8871,7 @@ u32 GetSignatureBasePower(u32 battler, u32 move, u32 basePower)
 
             case SIG_PWRFORMULA_HEAVY_SLAM:
             {
-                weight = GetBattlerWeight(gBattlerAttacker) / GetBattlerWeight(gBattlerTarget);
+                weight = GetBattlerWeight(battlerAtk) / GetBattlerWeight(battlerDef);
                 if (weight >= ARRAY_COUNT(sHeatCrashPowerTable))
                     return sHeatCrashPowerTable[ARRAY_COUNT(sHeatCrashPowerTable) - 1];
                 else
@@ -8875,7 +8880,7 @@ u32 GetSignatureBasePower(u32 battler, u32 move, u32 basePower)
 
             case SIG_PWRFORMULA_LOW_KICK:
             {
-                weight = GetBattlerWeight(gBattlerTarget);
+                weight = GetBattlerWeight(battlerDef);
                 for (j = 0; sWeightToDamageTable[j] != 0xFFFF; j += 2)
                 {
                     if (sWeightToDamageTable[j] > weight)
@@ -8889,8 +8894,8 @@ u32 GetSignatureBasePower(u32 battler, u32 move, u32 basePower)
 
             case SIG_PWRFORMULA_BOLT_BEAK:
             {
-                if (!HasBattlerActedThisTurn(gBattlerTarget)
-                || gDisableStructs[gBattlerTarget].isFirstTurn == 2)
+                if (!HasBattlerActedThisTurn(battlerDef)
+                || gDisableStructs[battlerDef].isFirstTurn == 2)
                 {
                     return basePower * 2;
                 }
@@ -8899,7 +8904,7 @@ u32 GetSignatureBasePower(u32 battler, u32 move, u32 basePower)
 
             case SIG_PWRFORMULA_BRINE:
             {
-                if (gBattleMons[gBattlerTarget].hp <= (gBattleMons[gBattlerTarget].maxHP/2))
+                if (gBattleMons[battlerDef].hp <= (gBattleMons[battlerDef].maxHP/2))
                 {
                     return basePower * 2;
                 }
@@ -8923,7 +8928,7 @@ static inline u32 CalcMoveBasePower(struct DamageContext *ctx)
 
     u32 i;
     u32 basePower = GetMovePower(move);
-    basePower = GetSignatureBasePower(battlerAtk, move, basePower);
+    basePower = GetSignatureBasePower(ctx);
     u32 moveEffect = GetMoveEffect(move);
     u32 weight, hpFraction, speed;
     
