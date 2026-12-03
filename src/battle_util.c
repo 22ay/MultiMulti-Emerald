@@ -7748,7 +7748,7 @@ bool32 IsSafeguardProtected(u32 battlerAtk, u32 battlerDef)
         return FALSE;
     if (IsBattlerAlly(battlerAtk, battlerDef))
         return TRUE;
-    if (BattlerHasTrait(battlerAtk, ABILITY_INFILTRATOR))
+    if (BattlerHasTrait(battlerAtk, ABILITY_INFILTRATOR) || BattlerHasTrait(battlerAtk, ABILITY_UNSEEN_FIST))
         return FALSE;
     return TRUE;
 }
