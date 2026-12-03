@@ -5480,6 +5480,18 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
                 effect++;
                 break;
 						}
+						else if ((traitCheck = SearchTraits(battlerTraits, ABILITY_THERMAL_EXCHANGE)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
+						&& GetAttackerWeather(battler, GetWeather()) & B_WEATHER_SUN)
+						{
+							  gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1] = TRUE;
+								SaveBattlerAttacker(gBattlerAttacker);
+                SET_STATCHANGER(STAT_ATK, 1, FALSE);
+                PushTraitStack(battler, ABILITY_THERMAL_EXCHANGE);
+                BattleScriptExecute(BattleScript_AttackerAbilityStatRaiseEnd2);
+                gBattleScripting.battler = battler;
+                effect++;
+                break;
+						}
             if ((traitCheck = SearchTraits(battlerTraits, ABILITY_SCHOOLING)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
              && gBattleMons[battler].level >= 20
              && TryBattleFormChange(battler, FORM_CHANGE_BATTLE_HP_PERCENT))
@@ -10286,7 +10298,7 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
     if (ctx->isCrit && defStage > DEFAULT_STAT_STAGE)
         defStage = DEFAULT_STAT_STAGE;
     // pokemon with unaware ignore defense stat changes while dealing damage
-    if (BattlerHasTrait(ctx->battlerAtk, ABILITY_UNAWARE))
+    if (BattlerHasTrait(ctx->battlerAtk, ABILITY_UNAWARE) || BattlerHasTrait(ctx->battlerAtk, ABILITY_MOLD_BREAKER))
         defStage = DEFAULT_STAT_STAGE;
     // certain moves also ignore stat changes
     if (MoveIgnoresDefenseEvasionStages(move))
