@@ -5012,19 +5012,19 @@ s32 GetBattleMovePriority(u32 battler, u32 move)
         priority = -8;
     }
     if (SearchTraits(battlerTraits, ABILITY_GALE_WINGS)
-          && (GetConfig(B_GALE_WINGS) < GEN_7 || IsBattlerAtMaxHp(battler))
+          && (GetConfig(B_GALE_WINGS) < GEN_7 || GetAttackerSideStatus(battler, GetSideStatus(battler)) & SIDE_STATUS_TAILWIND || IsBattlerAtMaxHp(battler))
           && GetMoveType(move) == TYPE_FLYING)
     {
         priority++;
     }
     if (SearchTraits(battlerTraits, ABILITY_INFERNAL_SOUL)
-          && (GetAttackerWeather(battler, GetWeather()) & B_WEATHER_SUN)
+          && ((GetAttackerWeather(battler, GetWeather()) & B_WEATHER_SUN) || IsBattlerAtMaxHp(battler))
           && GetMoveType(move) == TYPE_FIRE)
     {
         priority++;
     }
     if (SearchTraits(battlerTraits, ABILITY_TIDAL_SOUL)
-          && (GetAttackerWeather(battler, GetWeather()) & B_WEATHER_RAIN)
+          && ((GetAttackerWeather(battler, GetWeather()) & B_WEATHER_RAIN) || IsBattlerAtMaxHp(battler))
           && GetMoveType(move) == TYPE_WATER)
     {
         priority++;
@@ -5035,13 +5035,13 @@ s32 GetBattleMovePriority(u32 battler, u32 move)
 			  priority++;
 		}
     if (SearchTraits(battlerTraits, ABILITY_NATURE_SOUL)
-          && (GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_GRASSY_TERRAIN)
+          && ((GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_GRASSY_TERRAIN) || IsBattlerAtMaxHp(battler))
           && GetMoveType(move) == TYPE_GRASS)
     {
         priority++;
     }
     if (SearchTraits(battlerTraits, ABILITY_THUNDEROUS_SOUL)
-          && (GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN)
+          && ((GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN) || IsBattlerAtMaxHp(battler))
           && GetMoveType(move) == TYPE_ELECTRIC)
     {
         priority++;

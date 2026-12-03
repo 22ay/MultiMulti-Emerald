@@ -8927,8 +8927,7 @@ static inline u32 CalcMoveBasePower(struct DamageContext *ctx)
     u32 move = ctx->move;
 
     u32 i;
-    u32 basePower = GetMovePower(move);
-    basePower = GetSignatureBasePower(ctx);
+    u32 basePower = GetSignatureBasePower(ctx);
     u32 moveEffect = GetMoveEffect(move);
     u32 weight, hpFraction, speed;
     
