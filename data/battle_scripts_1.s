@@ -5815,11 +5815,11 @@ BattleScript_AngerShellTryDef::
 BattleScript_AngerShellTrySpDef:
 	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPDEF, DECREASE, 1, BattleScript_AngerShellTryAttack, ANIM_ON
 BattleScript_AngerShellTryAttack:
-	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_ATK, INCREASE, 1, BattleScript_AngerShellTrySpAtk, ANIM_ON
+	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_ATK, INCREASE, 2, BattleScript_AngerShellTrySpAtk, ANIM_ON
 BattleScript_AngerShellTrySpAtk:
-	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPATK, INCREASE, 1, BattleScript_AngerShellTrySpeed, ANIM_ON
+	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPATK, INCREASE, 2, BattleScript_AngerShellTrySpeed, ANIM_ON
 BattleScript_AngerShellTrySpeed:
-	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPEED, INCREASE, 1, BattleScript_AngerShellRet, ANIM_ON
+	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPEED, INCREASE, 2, BattleScript_AngerShellRet, ANIM_ON
 BattleScript_AngerShellRet:
 	return
 
@@ -5828,12 +5828,12 @@ BattleScript_LastStandActivates::
 	jumpifstat BS_EFFECT_BATTLER, CMP_LESS_THAN, STAT_ATK, MAX_STAT_STAGE, BattleScript_LastStandTryDef
 	jumpifstat BS_EFFECT_BATTLER, CMP_LESS_THAN, STAT_SPATK, MAX_STAT_STAGE, BattleScript_LastStandTryDef
 	jumpifstat BS_EFFECT_BATTLER, CMP_LESS_THAN, STAT_SPEED, MAX_STAT_STAGE, BattleScript_LastStandTryDef
-	jumpifstat BS_EFFECT_BATTLER, CMP_GREATER_THAN, STAT_DEF, MIN_STAT_STAGE, BattleScript_LastStandTryDef
-	jumpifstat BS_EFFECT_BATTLER, CMP_EQUAL, STAT_SPDEF, MIN_STAT_STAGE, BattleScript_RestoreAttackerButItFailed
+	jumpifstat BS_EFFECT_BATTLER, CMP_LESS_THAN, STAT_DEF, MAX_STAT_STAGE, BattleScript_LastStandTryDef
+	jumpifstat BS_EFFECT_BATTLER, CMP_EQUAL, STAT_SPDEF, MAX_STAT_STAGE, BattleScript_RestoreAttackerButItFailed
 BattleScript_LastStandTryDef::
-	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_DEF, DECREASE, 1, BattleScript_LastStandTrySpDef, ANIM_ON
+	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_DEF, INCREASE, 1, BattleScript_LastStandTrySpDef, ANIM_ON
 BattleScript_LastStandTrySpDef:
-	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPDEF, DECREASE, 1, BattleScript_LastStandTryAttack, ANIM_ON
+	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPDEF, INCREASE, 1, BattleScript_LastStandTryAttack, ANIM_ON
 BattleScript_LastStandTryAttack:
 	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_ATK, INCREASE, 1, BattleScript_LastStandTrySpAtk, ANIM_ON
 BattleScript_LastStandTrySpAtk:

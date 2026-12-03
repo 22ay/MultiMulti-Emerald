@@ -5066,9 +5066,9 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 				}
 				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_ILLUMINATE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1]
 				&& !gSpecialStatuses[battler].extraMoveUsed
-				&& !GetBattlerPartyState(gBattlerTarget)->onlyOnce)
+				&& !GetBattlerPartyState(battler)->onlyOnce)
 				{
-					  GetBattlerPartyState(gBattlerTarget)->onlyOnce = TRUE;
+					  GetBattlerPartyState(battler)->onlyOnce = TRUE;
 					  gSpecialStatuses[battler].extraMoveUsed = TRUE;
 					  gSpecialStatuses[battler].switchInAbilityDone = TRUE;
 						gBattlerAttacker = gBattlerAbility = battler;
@@ -5664,8 +5664,10 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
         if (SearchTraits(battlerTraits, ABILITY_ANGER_SHELL)
          && IsBattlerTurnDamaged(battler)
          && IsBattlerAlive(battler)
-         && HadMoreThanHalfHpNowDoesnt(battler))
+         && HadMoreThanHalfHpNowDoesnt(battler)
+         && !GetBattlerPartyState(battler)->onlyOnce)
         {
+            GetBattlerPartyState(gBattlerTarget)->onlyOnce = TRUE;
             PushTraitStack(gBattlerTarget, ABILITY_ANGER_SHELL);
             BattleScriptCall(BattleScript_AngerShellActivates);
             effect++;
@@ -5673,8 +5675,10 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
         if (SearchTraits(battlerTraits, ABILITY_LAST_STAND)
          && IsBattlerTurnDamaged(battler)
          && IsBattlerAlive(battler)
-         && HadMoreThanHalfHpNowDoesnt(battler))
+         && HadMoreThanHalfHpNowDoesnt(battler)
+         && !GetBattlerPartyState(gBattlerTarget)->onlyOnce)
         {
+            GetBattlerPartyState(battler)->onlyOnce = TRUE;
             PushTraitStack(gBattlerTarget, ABILITY_LAST_STAND);
             BattleScriptCall(BattleScript_LastStandActivates);
             effect++;
