@@ -8813,7 +8813,8 @@ u32 GetSignatureBasePower(struct DamageContext *ctx)
 {
     u32 i, j;
     u32 weight, hpFraction, speed;
-    
+    /*Rewrote this function to use DamageContext instead of global variables. Also, variable basePower in function CalcMoveBasePower
+    is initialized using this function. TODO: Debug*/
     u32 battlerAtk = ctx->battlerAtk;
     u32 battlerDef = ctx->battlerDef;
     u32 move = ctx->move;
@@ -9228,6 +9229,7 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
     u32 battlerAtk = ctx->battlerAtk;
     u32 battlerDef = ctx->battlerDef;
     u32 move = ctx->move;
+    s32 priority = GetChosenMovePriority(battlerAtk);
     enum Type moveType = ctx->moveType;
     enum BattleMoveEffects moveEffect = GetMoveEffect(move);
     enum Ability battlerTraits[MAX_MON_TRAITS];
@@ -9475,8 +9477,11 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
 		    {
 					modifier = uq4_12_multiply(modifier, UQ_4_12(2.0));
 					gBattleMons[battlerAtk].volatiles.infiniteConfusion = TRUE;
-					//Don´t know if I can apply volatile here; will debug later
+					//Don´t know if I can apply volatile here; TODO: will debug later
 				}
+				
+		if (SearchTraits(battlerTraits, ABILITY_ACCELERATION) && priority > 0)
+		    modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));
 
     // field abilities
     if ((IsAbilityOnField(ABILITY_DARK_AURA) && moveType == TYPE_DARK)
@@ -10328,7 +10333,7 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
           if (IsBattleMovePhysical(move) || moveEffect == EFFECT_PSYSHOCK)
              defStat += (gBattleMons[battlerDef].attack * 0.5);
         }
-    if (BattlerHasTrait(battlerDef, ABILITY_OUTRANGED))
+    if (BattlerHasTrait(battlerDef, ABILITY_LONG_REACH))
         {
           if (IsBattleMoveSpecial(move) && moveEffect != EFFECT_PSYSHOCK)
              defStat += (gBattleMons[battlerDef].spAttack * 0.5);

@@ -4136,13 +4136,12 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .aiRating = 6,
     },
 
-    [ABILITY_OUTRANGED] =
+    [ABILITY_ACCELERATION] =
     {
-        .name = _("Out Ranged"),
-        .description = COMPOUND_STRING("Some Sp.Atk used for Sp.Def."),
-        .longDescription = COMPOUND_STRING("50% of the Sp.Attack stat is\n"
-                                           "used for defensive\n"
-                                           "calculations."),
+        .name = _("Acceleration"),
+        .description = COMPOUND_STRING("Priority moves are stronger."),
+        .longDescription = COMPOUND_STRING("This Pokémon's priority moves\n"
+                                           "do 30% more damage."),
         .aiRating = 6,
     },
 
