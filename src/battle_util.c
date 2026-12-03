@@ -5468,6 +5468,18 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
                 effect++;
                 break;
 						}
+						else if ((traitCheck = SearchTraits(battlerTraits, ABILITY_SEED_SOWER)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
+						&& GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_GRASSY_TERRAIN)
+						{
+							  gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1] = TRUE;
+								SaveBattlerAttacker(gBattlerAttacker);
+                SET_STATCHANGER(STAT_DEF, 1, FALSE);
+                PushTraitStack(battler, ABILITY_SEED_SOWER);
+                BattleScriptExecute(BattleScript_AttackerAbilityStatRaiseEnd2);
+                gBattleScripting.battler = battler;
+                effect++;
+                break;
+						}
 						else if ((traitCheck = SearchTraits(battlerTraits, ABILITY_STORM_DRAIN)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
 						&& GetAttackerWeather(battler, GetWeather()) & B_WEATHER_RAIN)
 						{
@@ -5487,6 +5499,30 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 								SaveBattlerAttacker(gBattlerAttacker);
                 SET_STATCHANGER(STAT_ATK, 1, FALSE);
                 PushTraitStack(battler, ABILITY_THERMAL_EXCHANGE);
+                BattleScriptExecute(BattleScript_AttackerAbilityStatRaiseEnd2);
+                gBattleScripting.battler = battler;
+                effect++;
+                break;
+						}
+						else if ((traitCheck = SearchTraits(battlerTraits, ABILITY_WELL_BAKED_BODY)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
+						&& GetAttackerWeather(battler, GetWeather()) & B_WEATHER_SUN)
+						{
+							  gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1] = TRUE;
+								SaveBattlerAttacker(gBattlerAttacker);
+                SET_STATCHANGER(STAT_DEF, 1, FALSE);
+                PushTraitStack(battler, ABILITY_WELL_BAKED_BODY);
+                BattleScriptExecute(BattleScript_AttackerAbilityStatRaiseEnd2);
+                gBattleScripting.battler = battler;
+                effect++;
+                break;
+						}
+						else if ((traitCheck = SearchTraits(battlerTraits, ABILITY_WIND_RIDER)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
+						&& GetAttackerSideStatus(battler, GetSideStatus(GetBattlerSide(battler))) & SIDE_STATUS_TAILWIND)
+						{
+							  gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1] = TRUE;
+								SaveBattlerAttacker(gBattlerAttacker);
+                SET_STATCHANGER(STAT_ATK, 1, FALSE);
+                PushTraitStack(battler, ABILITY_WIND_RIDER);
                 BattleScriptExecute(BattleScript_AttackerAbilityStatRaiseEnd2);
                 gBattleScripting.battler = battler;
                 effect++;
