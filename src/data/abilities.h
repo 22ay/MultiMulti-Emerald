@@ -4295,13 +4295,16 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .aiRating = 6,
     },
 
-    [ABILITY_FLOW_STATE] =
+    [ABILITY_ULTRA_INSTINCT] =
     {
-        .name = _("Flow State"),
-        .description = COMPOUND_STRING("Hits with Extreme Speed."),
-        .longDescription = COMPOUND_STRING("This Pokémon negates priority\n"
-                                           "moves, then responds with\n"
-                                           "the move Extreme Speed."),
+        .name = _("Ultra Instinct"),
+        .description = COMPOUND_STRING("Responds with Extreme Speed."),
+        .longDescription = COMPOUND_STRING("Damaging moves used against this\n"
+                                           "Pokémon with lower than 100%\n"
+                                           "accuracy have their accuracy\n"
+                                           "reduced to 30%. If the moves\n"
+                                           "miss, this Pokémon responds\n"
+                                           "with Extreme Speed"),
         .aiRating = 6,
     },
 

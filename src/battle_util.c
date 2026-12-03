@@ -3762,6 +3762,16 @@ bool32 CanAbilityBlockMove(u32 battlerAtk, u32 battlerDef, u32 move, enum Functi
             battleScriptBlocksMove = BattleScript_GoodAsGoldActivates;
         }
     }
+    else if (SearchTraits(battlerTraits, ABILITY_WONDER_SKIN)
+     && IsBattleMoveStatus(move))
+    {
+        if (!(GetBattlerMoveTargetType(battlerAtk, move) & (MOVE_TARGET_OPPONENTS_FIELD | MOVE_TARGET_ALL_BATTLERS)))
+        {
+            abilityDef = ABILITY_WONDER_SKIN;
+            PushTraitStack(battlerDef, ABILITY_WONDER_SKIN);
+            battleScriptBlocksMove = BattleScript_GoodAsGoldActivates;
+        }
+    }
     if (battleScriptBlocksMove == NULL)
     {
         s32 atkPriority = 0;
@@ -6189,6 +6199,23 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             gCalledMove = MOVE_HYPER_BEAM;
             gBattlerTarget = BATTLE_OPPOSITE(gBattlerAttacker);
             PushTraitStack(battler, ABILITY_HYPERNOVA);
+            BattleScriptExecute(BattleScript_ExtraMoveActivates);
+            effect++;
+        }
+        if (SearchTraits(battlerTraits, ABILITY_ULTRA_INSTINCT)
+        && IsBattlerAlive(gBattlerAttacker)
+        && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+        && gBattleStruct->moveResultFlags[gBattlerTarget] & MOVE_RESULT_MISSED
+        && IsBattlerAlive(gBattlerTarget)
+        && !gSpecialStatuses[battler].extraMoveUsed)
+        {
+            gSpecialStatuses[battler].extraMoveUsed = TRUE;
+            SaveBattlerTarget(gBattlerTarget);
+            SaveBattlerAttacker(gBattlerAttacker);
+            gBattlerAttacker = gBattlerTarget;
+            gCalledMove = MOVE_EXTREME_SPEED;
+            gBattlerTarget = BATTLE_OPPOSITE(gBattlerAttacker);
+            PushTraitStack(battler, ABILITY_ULTRA_INSTINCT);
             BattleScriptExecute(BattleScript_ExtraMoveActivates);
             effect++;
         }
@@ -13775,8 +13802,8 @@ u32 GetTotalAccuracy(u32 battlerAtk, u32 battlerDef, u32 move)
     // Check Thunder and Hurricane on sunny weather.
     if ((GetAttackerWeather(battlerDef, GetWeather()) & B_WEATHER_SUN) && MoveHas50AccuracyInSun(move))
         moveAcc = 50;
-    // Check Wonder Skin.
-    if ((gAiLogicData->aiCalcInProgress ? AI_BATTLER_HAS_TRAIT(battlerDef, ABILITY_WONDER_SKIN) : BattlerHasTrait(battlerDef, ABILITY_WONDER_SKIN)) && IsBattleMoveStatus(move) && moveAcc > 50)
+    // Check new ability Ultra Instinct. If move is not a status move and has lower than 100% accuracy, the accuracy is reduced to 30%
+    if ((gAiLogicData->aiCalcInProgress ? AI_BATTLER_HAS_TRAIT(battlerDef, ABILITY_ULTRA_INSTINCT) : BattlerHasTrait(battlerDef, ABILITY_ULTRA_INSTINCT)) && !IsBattleMoveStatus(move) && moveAcc < 100)
         moveAcc = 30;
 
     calc = gAccuracyStageRatios[buff].dividend * moveAcc;
