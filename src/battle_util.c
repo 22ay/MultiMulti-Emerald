@@ -3663,6 +3663,11 @@ static inline uq4_12_t GetQueenlyMajestyModifier(u32 battler)
 {
     return UQ_4_12(1.5) - (PercentToUQ4_12(gBattleStruct->supremeOverlordCounter[battler] * 10));
 }
+// Ultra Ego adds a x0.1 damage boost for everytime the mon is hit
+static inline uq4_12_t GetUltraEgoModifier(u32 battler)
+{
+    return UQ_4_12(1.0) + (PercentToUQ4_12(GetBattlerPartyState(battler)->timesGotHit * 10));
+}
 
 bool32 HadMoreThanHalfHpNowDoesnt(u32 battler)
 {
@@ -5773,18 +5778,26 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
         }
         if (SearchTraits(battlerTraits, ABILITY_CURSED_BODY)
          && IsBattlerTurnDamaged(gBattlerTarget)
-         && gDisableStructs[gBattlerAttacker].disabledMove == MOVE_NONE
-         && IsBattlerAlive(gBattlerAttacker)
-         && !IsAbilityOnSide(gBattlerAttacker, ABILITY_AROMA_VEIL)
-         && gChosenMove != MOVE_STRUGGLE
-         && RandomPercentage(RNG_CURSED_BODY, 30))
+         && IsBattlerAlive(gBattlerAttacker))
         {
+          if (RandomPercentage(RNG_CURSED_BODY, 30) && gDisableStructs[gBattlerAttacker].disabledMove == MOVE_NONE 
+          && !IsAbilityOnSide(gBattlerAttacker, ABILITY_AROMA_VEIL) && gChosenMove != MOVE_STRUGGLE)
+          {
             gDisableStructs[gBattlerAttacker].disabledMove = gChosenMove;
             gDisableStructs[gBattlerAttacker].disableTimer = 4;
             PREPARE_MOVE_BUFFER(gBattleTextBuff3, gChosenMove);
             PushTraitStack(battler, ABILITY_CURSED_BODY);
             BattleScriptCall(BattleScript_CursedBodyActivates);
             effect++;
+          }
+          if (RandomPercentage(RNG_ACCURSED_BODY, 30) && !gBattleMons[gBattlerAttacker].volatiles.cursed)
+          {
+            gBattleMons[gBattlerAttacker].volatiles.cursed = TRUE; //Cursed Body now also has a chance to curse the attacker
+            PushTraitStack(battler, ABILITY_CURSED_BODY);
+            BattleScriptCall(BattleScript_AccursedBodyActivates);
+            effect++;
+          }
+           
         }
         // Mummy and Lingering Aroma use the same battlescript since they can't both activate at the same time (Trait)
         if (SearchTraits(battlerTraits, ABILITY_MUMMY)
@@ -6124,7 +6137,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
                 BattleScriptCall(BattleScript_AbilityStatusEffectDef);
                 effect++;
             }
-          else if (GetAttackerTerrain(gBattlerTarget, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN)
+          if (GetAttackerTerrain(gBattlerTarget, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN)
             {
                 SetPassiveDamageAmount(gBattlerAttacker, GetNonDynamaxMaxHP(gBattlerAttacker) / (B_ROUGH_SKIN_DMG >= GEN_4 ? 8 : 16));
                 gLastUsedAbility = ABILITY_STATIC;
@@ -6227,6 +6240,23 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             gCalledMove = MOVE_EXTREME_SPEED;
             gBattlerTarget = BATTLE_OPPOSITE(gBattlerAttacker);
             PushTraitStack(battler, ABILITY_ULTRA_INSTINCT);
+            BattleScriptExecute(BattleScript_ExtraMoveActivates);
+            effect++;
+        }
+        if (SearchTraits(battlerTraits, ABILITY_ULTRA_EGO)
+        && IsBattlerAlive(gBattlerAttacker)
+        && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+        && IsBattlerTurnDamaged(gBattlerTarget)
+        && IsBattlerAlive(gBattlerTarget)
+        && !gSpecialStatuses[battler].extraMoveUsed)
+        {
+            gSpecialStatuses[battler].extraMoveUsed = TRUE;
+            SaveBattlerTarget(gBattlerTarget);
+            SaveBattlerAttacker(gBattlerAttacker);
+            gBattlerAttacker = gBattlerTarget;
+            gCalledMove = MOVE_REVENGE;
+            gBattlerTarget = BATTLE_OPPOSITE(gBattlerAttacker);
+            PushTraitStack(battler, ABILITY_ULTRA_EGO);
             BattleScriptExecute(BattleScript_ExtraMoveActivates);
             effect++;
         }
@@ -6461,20 +6491,6 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             PushTraitStack(battler, ABILITY_VITAL_SPIRIT);
             BattleScriptCall(BattleScript_VitalSpiritHeal);
             SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 2);
-            effect++;
-        }
-        if (SearchTraits(battlerTraits, ABILITY_ACCURSED_BODY)
-         && IsBattlerAlive(gBattlerAttacker)
-         && !gProtectStructs[gBattlerAttacker].confusionSelfDmg
-         && IsBattlerTurnDamaged(gBattlerTarget)
-         && IsBattlerAlive(gBattlerTarget)
-         && (GetConfig(B_ABILITY_TRIGGER_CHANCE) >= GEN_4 ? RandomPercentage(RNG_ACCURSED_BODY, 30) : RandomChance(RNG_ACCURSED_BODY, 1, 3))
-         && !(gBattleMons[gBattlerAttacker].volatiles.cursed)
-         && !CanBattlerAvoidContactEffects(gBattlerAttacker, gBattlerTarget, move))
-        {
-            gBattleMons[gBattlerAttacker].volatiles.cursed = TRUE;
-            PushTraitStack(battler, ABILITY_ACCURSED_BODY);
-            BattleScriptCall(BattleScript_AccursedBodyActivates);
             effect++;
         }
         if (SearchTraits(battlerTraits, ABILITY_SPICY_SPRAY)
@@ -6972,6 +6988,31 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             BattleScriptCall(BattleScript_InnardsOutDmg);
             effect++;
         }
+        else if (SearchTraits(battlerTraits, ABILITY_CURSED_BODY) //offensive version
+         && IsBattlerTurnDamaged(gBattlerTarget)
+         && IsBattlerAlive(gBattlerAttacker))
+        {
+          if (RandomPercentage(RNG_CURSED_BODY, 30) && gDisableStructs[gBattlerTarget].disabledMove == MOVE_NONE 
+          && !IsAbilityOnSide(gBattlerTarget, ABILITY_AROMA_VEIL) && gChosenMove != MOVE_STRUGGLE)
+          {
+            gBattlerAttacker = battler;
+            gDisableStructs[gBattlerTarget].disabledMove = gChosenMove;
+            gDisableStructs[gBattlerTarget].disableTimer = 4;
+            PREPARE_MOVE_BUFFER(gBattleTextBuff3, gChosenMove);
+            PushTraitStack(battler, ABILITY_CURSED_BODY);
+            BattleScriptCall(BattleScript_CursedBodyActivates);
+            effect++;
+          }
+          if (RandomPercentage(RNG_ACCURSED_BODY, 30) && !gBattleMons[gBattlerAttacker].volatiles.cursed)
+          {
+            gBattlerAttacker = battler;
+            gBattleMons[gBattlerTarget].volatiles.cursed = TRUE; //Cursed Body now also has a chance to curse the attacker
+            PushTraitStack(battler, ABILITY_CURSED_BODY);
+            BattleScriptCall(BattleScript_AccursedBodyActivates);
+            effect++;
+          }
+           
+        }
 				s32 extraDamage = 0;
 				else if (SearchTraits(battlerTraits, ABILITY_STATIC)
          && IsBattlerAlive(gBattlerTarget)
@@ -6979,7 +7020,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
          && !CanBattlerAvoidContactEffects(gBattlerAttacker, gBattlerTarget, move)
          && IsBattlerTurnDamaged(gBattlerTarget)) //offensive version
         {
-            /*The goal here is either paralysis or rough skin effect occurs, and if the target cannot be paralyzed,
+            /*The goal here is either paralysis and/or rough skin effect occurs, and if the target cannot be paralyzed,
             the target should take damage if electric terrain is up. TODO: Debug later */
             if (CanBeParalyzed(gBattlerAttacker, gBattlerTarget) && RandomPercentage(RNG_STATIC, 30))
             {
@@ -6991,7 +7032,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
                 BattleScriptCall(BattleScript_AbilityStatusEffectAtk);
                 effect++;
             }
-            else if (GetAttackerTerrain(gBattlerAttacker, GetTerrain()) & (BATTLE_FIELD_ELECTRIC_TERRAIN))
+            if (GetAttackerTerrain(gBattlerAttacker, GetTerrain()) & (BATTLE_FIELD_ELECTRIC_TERRAIN))
             {
                 extraDamage += (GetNonDynamaxMaxHP(gBattlerTarget) / (B_ROUGH_SKIN_DMG >= GEN_4 ? 8 : 16));
                 gLastUsedAbility = ABILITY_STATIC;
@@ -10091,6 +10132,14 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
     if (SearchTraits(battlerTraits, ABILITY_HADRON_ENGINE)
      && (GetAttackerTerrain(battlerAtk, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN) && IsBattleMoveSpecial(move))
            modifier = uq4_12_multiply(modifier, UQ_4_12(1.3333));
+           
+    if (SearchTraits(battlerTraits, ABILITY_ULTRA_EGO))
+    {
+        modifier = uq4_12_multiply(modifier, GetUltraEgoModifier(battlerAtk));
+        if (modifier >= UQ_4_12(2.0))
+            modifier = UQ_4_12(2.0);
+    }
+    
 
     // target's abilities
     if (BattlerHasTrait(battlerDef, ABILITY_THICK_FAT)
@@ -10646,12 +10695,14 @@ static inline uq4_12_t GetBurnOrFrostBiteModifier(struct DamageContext *ctx)
     if (gBattleMons[ctx->battlerAtk].status1 & STATUS1_BURN
         && IsBattleMovePhysical(ctx->move)
         && (GetConfig(B_BURN_FACADE_DMG) < GEN_6 || moveEffect != EFFECT_FACADE)
-        && !BattlerHasTrait(ctx->battlerAtk, ABILITY_GUTS))
+        && !BattlerHasTrait(ctx->battlerAtk, ABILITY_GUTS)
+        && !BattlerHasTrait(ctx->battlerAtk, ABILITY_ULTRA_EGO))
         return UQ_4_12(0.5);
     if (gBattleMons[ctx->battlerAtk].status1 & STATUS1_FROSTBITE
         && IsBattleMoveSpecial(ctx->move)
         && (GetConfig(B_BURN_FACADE_DMG) < GEN_6 || moveEffect != EFFECT_FACADE)
-				&& !BattlerHasTrait(ctx->battlerAtk, ABILITY_DETERMINATION))
+				&& !BattlerHasTrait(ctx->battlerAtk, ABILITY_DETERMINATION)
+				&& !BattlerHasTrait(ctx->battlerAtk, ABILITY_ULTRA_EGO))
         return UQ_4_12(0.5);
     return UQ_4_12(1.0);
 }
@@ -13711,6 +13762,12 @@ bool32 CanMoveSkipAccuracyCalc(u32 battlerAtk, u32 battlerDef, u32 move, enum Fu
     {
         effect = TRUE;
     }
+    // If the target has the ability Ultra Ego and they aren't involved in a Sky Drop or the current move isn't Sky Drop, move hits.
+    else if (BattlerHasTrait(battlerDef, ABILITY_ULTRA_EGO)
+          && (moveEffect != EFFECT_SKY_DROP || gBattleStruct->skyDropTargets[battlerDef] == SKY_DROP_NO_TARGET))
+    {
+        effect = TRUE;
+    }
     // If the target is under the effects of Telekinesis, and the move isn't a OH-KO move, move hits.
     else if (gBattleMons[battlerDef].volatiles.telekinesis
           && !IsSemiInvulnerable(battlerDef, CHECK_ALL)
@@ -13811,9 +13868,6 @@ u32 GetTotalAccuracy(u32 battlerAtk, u32 battlerDef, u32 move)
     // Check Thunder and Hurricane on sunny weather.
     if ((GetAttackerWeather(battlerDef, GetWeather()) & B_WEATHER_SUN) && MoveHas50AccuracyInSun(move))
         moveAcc = 50;
-    // Check new ability Ultra Instinct. If move is not a status move and has lower than 100% accuracy, the accuracy is reduced to 30%
-    if ((gAiLogicData->aiCalcInProgress ? AI_BATTLER_HAS_TRAIT(battlerDef, ABILITY_ULTRA_INSTINCT) : BattlerHasTrait(battlerDef, ABILITY_ULTRA_INSTINCT)) && !IsBattleMoveStatus(move) && moveAcc < 100)
-        moveAcc = 30;
 
     calc = gAccuracyStageRatios[buff].dividend * moveAcc;
     calc /= gAccuracyStageRatios[buff].divisor;
@@ -13894,6 +13948,10 @@ u32 GetTotalAccuracy(u32 battlerAtk, u32 battlerDef, u32 move)
 				if (!IS_BATTLER_ANY_TYPE(battlerAtk, TYPE_GHOST, ,TYPE_DARK, TYPE_BUG))
         calc = (calc * 80) / 100; // modified by 4/5
     }
+    
+    // Check new ability Ultra Instinct. If move is not a status move and has lower than 100% accuracy, the accuracy is reduced to 30%
+    if ((gAiLogicData->aiCalcInProgress ? AI_BATTLER_HAS_TRAIT(battlerDef, ABILITY_ULTRA_INSTINCT) : BattlerHasTrait(battlerDef, ABILITY_ULTRA_INSTINCT)) && !IsBattleMoveStatus(move) && calc < 100)
+        calc = 30;
 
     return calc;
 }

@@ -4360,14 +4360,17 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .aiRating = 6,
     },
 
-    [ABILITY_ACCURSED_BODY] =
+    [ABILITY_ULTRA_EGO] =
     {
-        .name = _("Accursed Body"),
-        .description = COMPOUND_STRING("Curses on contact"),
-        .longDescription = COMPOUND_STRING("When hit by a contact\n"
-                                           "move, has a 30% chance\n"
-                                           "of cursing the"
-                                           "attacker."),
+        .name = _("Ultra Ego"),
+        .description = COMPOUND_STRING("Get stronger when hit"),
+        .longDescription = COMPOUND_STRING("When this Pokémon is hit by\n"
+                                           "a move, it gets 10% stronger,\n"
+                                           "up to 100%. It cannot dogde, it\n"
+                                           "does not lose Attack or Special\n"
+                                           "Attack due to Burn or Frostbite,\n"
+                                           "and uses the move Revenge when\n"
+                                           "attacked."),
         .aiRating = 6,
     },
 
