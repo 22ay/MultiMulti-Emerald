@@ -5389,6 +5389,11 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             {
                 gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1] = TRUE;
                 gDisableStructs[gBattlerAttacker].truantCounter ^= 1;
+                if (!gDisableStructs[gBattlerAttacker].truantCounter && !IsBattlerAtMaxHp(battler))
+                {
+                  BattleScriptExecute(BattleScript_IceBodyHeal); //TODO: Replace this with custom battlescript for Truant
+                  SetHealAmount(battler, GetNonDynamaxMaxHP(battler) / 2);
+                }
                 break;
             }
             else if ((traitCheck = SearchTraits(battlerTraits, ABILITY_SLOW_START)) && !gSpecialStatuses[battler].endTurnTraitDone[traitCheck - 1]
@@ -7375,8 +7380,6 @@ bool32 HasUnawareTypeAbility(u32 battler)
 
     if (SearchTraits(battlerTraits, ABILITY_UNAWARE))
         foundAbility = ABILITY_UNAWARE;
-    else if (SearchTraits(battlerTraits, ABILITY_TRUANT))
-        foundAbility = ABILITY_TRUANT;
     else if (SearchTraits(battlerTraits, ABILITY_STALL))
         foundAbility = ABILITY_STALL;
 		else if (SearchTraits(battlerTraits, ABILITY_COMATOSE))
