@@ -9986,13 +9986,13 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
 
     if ((SearchTraits(battlerTraits, ABILITY_PLUS)
-     && IsBattleMoveSpecial(move) && SearchTraits(battlerTraits, ABILITY_BATTERY)) || (IsBattlerAlive(BATTLE_PARTNER(battlerAtk))
+     && IsBattleMoveSpecial(move) && (SearchTraits(battlerTraits, ABILITY_BATTERY)) || (BattlerHasTrait(BATTLE_PARTNER(battlerAtk), ABILITY_BATTERY)) || (IsBattlerAlive(BATTLE_PARTNER(battlerAtk))
      && (BattlerHasTrait(BATTLE_PARTNER(battlerAtk), ABILITY_MINUS)
      || (B_PLUS_MINUS_INTERACTION >= GEN_5 && BattlerHasTrait(BATTLE_PARTNER(battlerAtk), ABILITY_PLUS)))))
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
 
     if ((SearchTraits(battlerTraits, ABILITY_MINUS)
-     && IsBattleMovePhysical(move) && SearchTraits(battlerTraits, ABILITY_BATTERY)) || (IsBattlerAlive(BATTLE_PARTNER(battlerAtk))
+     && IsBattleMovePhysical(move) && (SearchTraits(battlerTraits, ABILITY_BATTERY)) || (BattlerHasTrait(BATTLE_PARTNER(battlerAtk), ABILITY_BATTERY)) || (IsBattlerAlive(BATTLE_PARTNER(battlerAtk))
      && (BattlerHasTrait(BATTLE_PARTNER(battlerAtk), ABILITY_PLUS)
      || (B_PLUS_MINUS_INTERACTION >= GEN_5 && BattlerHasTrait(BATTLE_PARTNER(battlerAtk), ABILITY_MINUS)))))
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
