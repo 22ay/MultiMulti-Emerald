@@ -5039,6 +5039,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 					  effect += CommonSwitchInAbilities(battler, ABILITY_MOTOR_DRIVE, traitCheck, BattleScript_LightningRodCharge);
 				}
 				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_VOLT_ABSORB)) && !gSpecialStatuses[battler].switchinTraitDone[traitCheck - 1]
+				&& !IsBattlerAtMaxHp(battler)
 				&& GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN)
 				{
 					  gBattlerAttacker = battler;
@@ -5047,6 +5048,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 					  effect += CommonSwitchInAbilities(battler, ABILITY_VOLT_ABSORB, traitCheck, BattleScript_SwitchInHeal);
 				}
 				if ((traitCheck = SearchTraits(battlerTraits, ABILITY_WATER_ABSORB)) && !gSpecialStatuses[battler].switchinTraitDone[traitCheck - 1]
+				&& !IsBattlerAtMaxHp(battler)
 				&& GetAttackerWeather(battler, GetWeather()) & B_WEATHER_RAIN)
 				{
 					  gBattlerAttacker = battler;
@@ -9983,16 +9985,16 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
      && moveType == TYPE_GRASS && gBattleMons[battlerAtk].hp <= (gBattleMons[battlerAtk].maxHP / 2))
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
 
-    if (SearchTraits(battlerTraits, ABILITY_PLUS)
-     && IsBattleMoveSpecial(move) && IsBattlerAlive(BATTLE_PARTNER(battlerAtk))
+    if ((SearchTraits(battlerTraits, ABILITY_PLUS)
+     && IsBattleMoveSpecial(move) && SearchTraits(battlerTraits, ABILITY_BATTERY)) || (IsBattlerAlive(BATTLE_PARTNER(battlerAtk))
      && (BattlerHasTrait(BATTLE_PARTNER(battlerAtk), ABILITY_MINUS)
-     || (B_PLUS_MINUS_INTERACTION >= GEN_5 && BattlerHasTrait(BATTLE_PARTNER(battlerAtk), ABILITY_PLUS))))
+     || (B_PLUS_MINUS_INTERACTION >= GEN_5 && BattlerHasTrait(BATTLE_PARTNER(battlerAtk), ABILITY_PLUS)))))
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
 
-    if (SearchTraits(battlerTraits, ABILITY_MINUS)
-     && IsBattleMoveSpecial(move) && IsBattlerAlive(BATTLE_PARTNER(battlerAtk))
+    if ((SearchTraits(battlerTraits, ABILITY_MINUS)
+     && IsBattleMovePhysical(move) && SearchTraits(battlerTraits, ABILITY_BATTERY)) || (IsBattlerAlive(BATTLE_PARTNER(battlerAtk))
      && (BattlerHasTrait(BATTLE_PARTNER(battlerAtk), ABILITY_PLUS)
-     || (B_PLUS_MINUS_INTERACTION >= GEN_5 && BattlerHasTrait(BATTLE_PARTNER(battlerAtk), ABILITY_MINUS))))
+     || (B_PLUS_MINUS_INTERACTION >= GEN_5 && BattlerHasTrait(BATTLE_PARTNER(battlerAtk), ABILITY_MINUS)))))
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
 
     if (SearchTraits(battlerTraits, ABILITY_FLOWER_GIFT)
