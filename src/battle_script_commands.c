@@ -1388,6 +1388,33 @@ static void Cmd_attackcanceler(void)
             return;
         }
     }
+    
+    if (BattlerHasTrait(gBattlerTarget, ABILITY_PROTECTIVE_VEIL)
+    && IsBattlerAlive(gBattlerTarget)
+    && !IsBattleMoveStatus(gCurrentMove)
+    && gCurrentMove != MOVE_STRUGGLE)
+    {
+        if (!(gSideStatuses[GetBattlerSide(gBattlerTarget)] & SIDE_STATUS_REFLECT)
+        && IsBattleMovePhysical(gCurrentMove))
+        {
+            gSideStatuses[GetBattlerSide(gBattlerTarget)] |= SIDE_STATUS_REFLECT;
+            gSideTimers[GetBattlerSide(gBattlerTarget)].reflectTimer = 5;
+            gBattlerAbility = gBattlerTarget;
+            PushTraitStack(gBattlerTarget, ABILITY_PROTECTIVE_VEIL);
+            BattleScriptCall(BattleScript_AbilityReflect);
+            return;
+        }
+        else if (!(gSideStatuses[GetBattlerSide(gBattlerTarget)] & SIDE_STATUS_LIGHTSCREEN)
+        && IsBattleMoveSpecial(gCurrentMove))
+        {
+            gSideStatuses[GetBattlerSide(gBattlerTarget)] |= SIDE_STATUS_LIGHTSCREEN;
+            gSideTimers[GetBattlerSide(gBattlerTarget)].lightscreenTimer = 5;
+            gBattlerAbility = gBattlerTarget;
+            PushTraitStack(gBattlerTarget, ABILITY_PROTECTIVE_VEIL);
+            BattleScriptCall(BattleScript_AbilityLightScreen);
+            return;
+        }
+    }
 
     // Only one redirection needs to activate per pokemon
     if (gSpecialStatuses[gBattlerTarget].abilityRedirected)

@@ -3799,29 +3799,30 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .aiRating = 6,
     },
 
-    [ABILITY_PHYSICAL_WALL] =
+    [ABILITY_PROTECTIVE_VEIL] =
     {
-        .name = _("Physical Wall"),
-        .description = COMPOUND_STRING("Sets Reflect"),
+        .name = _("Protective Veil"),
+        .description = COMPOUND_STRING("Wall protects user"),
         .longDescription = COMPOUND_STRING("This Pokémon sets up Reflect\n"
-                                           "halving physical attacks for\n"
-                                           "5 turns."),
+                                           "or Light Screen for 5 turns\n"
+                                           "depending on the incoming\n"
+                                           "move."),
         .aiRating = 6,
     },
 
-    [ABILITY_MAGIC_WALL] =
+    [ABILITY_SNOW_FORCE] =
     {
-        .name = _("Magic Wall"),
-        .description = COMPOUND_STRING("Sets Light Screen"),
-        .longDescription = COMPOUND_STRING("This Pokémon sets up Light\n"
-                                           "Screen, halving special\n"
-                                           "attacks for 5 turns."),
+        .name = _("Snow Force"),
+        .description = COMPOUND_STRING("Powers up in snow."),
+        .longDescription = COMPOUND_STRING("This Pokémon's Ice-type\n"
+                                           "moves are 30% stronger\n"
+                                           "in the snow."),
         .aiRating = 6,
     },
 
-    [ABILITY_ARCTIC_WALL] =
+    [ABILITY_ARCTIC_VEIL] =
     {
-        .name = _("Arctic Wall"),
+        .name = _("Arctic Veil"),
         .description = COMPOUND_STRING("Sets Aurora Veil"),
         .longDescription = COMPOUND_STRING("This Pokémon sets up\n"
                                            "Aurora Veil in the Snow,\n"

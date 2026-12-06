@@ -4719,32 +4719,14 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
                 effect += CommonSwitchInAbilities(battler, ABILITY_SWAMPED, traitCheck, BattleScript_AbilitySwamp);
             }
         }
-        if ((traitCheck = SearchTraits(battlerTraits, ABILITY_PHYSICAL_WALL)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1])
-        {
-            if (!(gSideStatuses[GetBattlerSide(battler)] & SIDE_STATUS_REFLECT))
-            {
-                gSideStatuses[GetBattlerSide(battler)] |= SIDE_STATUS_REFLECT;
-                gSideTimers[GetBattlerSide(battler)].reflectTimer = 5;
-                effect += CommonSwitchInAbilities(battler, ABILITY_PHYSICAL_WALL, traitCheck, BattleScript_AbilityReflect);
-            }
-        }
-        if ((traitCheck = SearchTraits(battlerTraits, ABILITY_MAGIC_WALL)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1])
-        {
-            if (!(gSideStatuses[GetBattlerSide(battler)] & SIDE_STATUS_LIGHTSCREEN))
-            {
-                gSideStatuses[GetBattlerSide(battler)] |= SIDE_STATUS_LIGHTSCREEN;
-                gSideTimers[GetBattlerSide(battler)].lightscreenTimer = 5;
-                effect += CommonSwitchInAbilities(battler, ABILITY_MAGIC_WALL, traitCheck, BattleScript_AbilityLightScreen);
-            }
-        }
-        if ((traitCheck = SearchTraits(battlerTraits, ABILITY_ARCTIC_WALL)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1])
+        if ((traitCheck = SearchTraits(battlerTraits, ABILITY_ARCTIC_VEIL)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1])
         {
             if (!(gSideStatuses[GetBattlerSide(battler)] & SIDE_STATUS_AURORA_VEIL) 
-            && ((gBattleWeather & B_WEATHER_SNOW) || SearchTraits(battlerTraits, ABILITY_MEGA_NIX)))
+            && (GetAttackerWeather(battler, GetWeather()) & B_WEATHER_SNOW))
             {
                 gSideStatuses[GetBattlerSide(battler)] |= SIDE_STATUS_AURORA_VEIL;
                 gSideTimers[GetBattlerSide(battler)].auroraVeilTimer = 5;
-                effect += CommonSwitchInAbilities(battler, ABILITY_ARCTIC_WALL, traitCheck, BattleScript_AbilityAuroraVeil);
+                effect += CommonSwitchInAbilities(battler, ABILITY_ARCTIC_VEIL, traitCheck, BattleScript_AbilityAuroraVeil);
             }
         }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_CLOUD_NINE)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1])
@@ -9442,10 +9424,14 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.5));
 
     if (SearchTraits(battlerTraits, ABILITY_SHEER_FORCE) && MoveIsAffectedBySheerForce(move))
-        {modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));}
+        modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));
 
     if (SearchTraits(battlerTraits, ABILITY_SAND_FORCE) && (moveType == TYPE_STEEL || moveType == TYPE_ROCK || moveType == TYPE_GROUND)
         && GetAttackerWeather(ctx->battlerAtk, ctx->weather) & B_WEATHER_SANDSTORM)
+        modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));
+        
+    if (SearchTraits(battlerTraits, ABILITY_SNOW_FORCE) && moveType == TYPE_ICE
+        && GetAttackerWeather(ctx->battlerAtk, ctx->weather) & B_WEATHER_SNOW)
         modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));
 
     if (SearchTraits(battlerTraits, ABILITY_RIVALRY))
@@ -9705,7 +9691,7 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
 
     // Terastallization boosts weak, non-priority, non-multi hit moves after modifiers to 60 BP.
     if (GetActiveGimmick(battlerAtk) == GIMMICK_TERA
-        && (moveType == GetBattlerTeraType(battlerAtk)
+        && moveType == GetBattlerTeraType(battlerAtk)
         || (GetBattlerTeraType(battlerAtk) == TYPE_STELLAR && IsTypeStellarBoosted(battlerAtk, moveType)))
         && uq4_12_multiply_by_int_half_down(modifier, basePower) < 60
         && GetMovePower(move) > 1

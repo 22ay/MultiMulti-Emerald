@@ -431,15 +431,15 @@ BattleScript_AbilityReflect::
 	call BattleScript_AbilityPopUp
     printstring STRINGID_PKMNRAISEDDEF
     waitstate
-	playanimation BS_BATTLER_0, B_ANIM_REFLECT
-    end3
+	playanimation BS_TARGET, B_ANIM_REFLECT
+    return
 
 BattleScript_AbilityLightScreen::
 	call BattleScript_AbilityPopUp
     printstring STRINGID_PKMNRAISEDSPDEF
     waitstate
-	playanimation BS_BATTLER_0, B_ANIM_LIGHTSCREEN
-    end3
+	playanimation BS_TARGET, B_ANIM_LIGHTSCREEN
+    return
 
 BattleScript_AbilityAuroraVeil::
 	call BattleScript_AbilityPopUp
