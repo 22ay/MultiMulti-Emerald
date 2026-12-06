@@ -9879,10 +9879,14 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
             if (highestAttackStat == STAT_ATK)
             {
                 atkStat += (gBattleMons[battlerAtk].attack * 0.5);
+                if (IsBattleMoveSpecial(move))
+                  gBattleStruct->swapDamageCategory = TRUE;
             }
             else
             {
                 atkStat += (gBattleMons[battlerAtk].spAttack * 0.5);
+                if (IsBattleMovePhysical(move))
+                  gBattleStruct->swapDamageCategory = TRUE;
             }
             break;
 
@@ -9937,7 +9941,7 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
 		}
 		
 		if (BattlerHasTrait(battlerAtk, ABILITY_GOLIATH))
-		    atkStat += (gBattleMons[battlerAtk].hp * 0.33);
+		    atkStat += (gBattleMons[battlerAtk].maxHP * 0.33);
 
     // critical hits ignore attack stat's stage drops
     if (ctx->isCrit && atkStage < DEFAULT_STAT_STAGE)
@@ -10400,7 +10404,7 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
         
     // Just like with CalcAttackStat, the abilities below will add to final defStat, allowing for potential stacking  
     if (BattlerHasTrait(battlerDef, ABILITY_GOLIATH))
-        defStat += (gBattleMons[battlerDef].hp * 0.33);
+        defStat += (gBattleMons[battlerDef].maxHP * 0.33);
     if (BattlerHasTrait(battlerDef, ABILITY_TWINKLE_TOES))
         defStat += (gBattleMons[battlerDef].speed * 0.5);
     if (BattlerHasTrait(battlerDef, ABILITY_BRAWNY))
