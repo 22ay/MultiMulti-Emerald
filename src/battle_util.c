@@ -9363,14 +9363,17 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
     if ((GetAttackerTerrain(battlerAtk, GetTerrain()) & BATTLE_FIELD_GRASSY_TERRAIN) && moveType == TYPE_GRASS)
         modifier = uq4_12_multiply(modifier, (B_TERRAIN_TYPE_BOOST >= GEN_8 ? UQ_4_12(1.3) : UQ_4_12(1.5)));
 
-    if ((GetAttackerTerrain(battlerDef, GetTerrain()) & BATTLE_FIELD_MISTY_TERRAIN) && moveType == TYPE_DRAGON)
-        modifier = uq4_12_multiply(modifier, UQ_4_12(0.5));
+    if ((GetAttackerTerrain(battlerDef, GetTerrain()) & BATTLE_FIELD_MISTY_TERRAIN) && moveType == TYPE_FAIRY) //Misty Terrain now boosts Fairy type moves
+        modifier = uq4_12_multiply(modifier, UQ_4_12(1.5));
 
     if ((GetAttackerTerrain(battlerAtk, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN) && moveType == TYPE_ELECTRIC)
         modifier = uq4_12_multiply(modifier, (B_TERRAIN_TYPE_BOOST >= GEN_8 ? UQ_4_12(1.3) : UQ_4_12(1.5)));
 
     if ((GetAttackerTerrain(battlerAtk, GetTerrain()) & BATTLE_FIELD_PSYCHIC_TERRAIN) && moveType == TYPE_PSYCHIC)
         modifier = uq4_12_multiply(modifier, (B_TERRAIN_TYPE_BOOST >= GEN_8 ? UQ_4_12(1.3) : UQ_4_12(1.5)));
+        
+    if ((GetAttackerSideStatus(battlerAtk, GetSideStatus(GetBattlerSide(battlerAtk))) & SIDE_STATUS_TAILWIND) && moveType == TYPE_FLYING)
+        modifier = uq4_12_multiply(modifier, UQ_4_12(1.5)); // Tailwind now boosts Flying type moves
 
     if (IsFieldMudSportAffected(ctx->moveType))
         modifier = uq4_12_multiply(modifier, UQ_4_12(GetConfig(B_SPORT_DMG_REDUCTION) >= GEN_5 ? 0.33 : 0.5));
