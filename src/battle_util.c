@@ -11510,7 +11510,8 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
 				|| (SearchTraits(battlerTraits, ABILITY_SOLID_ROCK) && modifier <= UQ_4_12(0.5))
 				|| (SearchTraits(battlerTraits, ABILITY_FILTER) && modifier <= UQ_4_12(0.5))
 				|| (SearchTraits(battlerTraits, ABILITY_PRISM_ARMOR) && modifier <= UQ_4_12(0.5))
-				|| (SearchTraits(battlerTraits, ABILITY_MISTY_SHROUD) && GetAttackerTerrain(ctx->battlerDef, GetTerrain()) & BATTLE_FIELD_MISTY_TERRAIN && IsBattleMoveSpecial(ctx->move))) //Misty Shroud nullifies special moves if mon is in Misty Terrain 
+				|| (SearchTraits(battlerTraits, ABILITY_MISTY_SHROUD) && GetAttackerTerrain(ctx->battlerDef, GetTerrain()) & BATTLE_FIELD_MISTY_TERRAIN && IsBattleMoveSpecial(ctx->move))  //Misty Shroud nullifies special moves if mon is in Misty Terrain
+				|| (SearchTraits(battlerTraits, ABILITY_FOGGY_CLOAK) && GetAttackerWeather(ctx->battlerDef, GetWeather()) & B_WEATHER_FOG && IsBattleMovePhysical(ctx->move))) //Foggy Cloak nullifies physical moves if mon is in Misty Terrain 
         && GetMovePower(ctx->move) != 0)
     {
         modifier = UQ_4_12(0.0);
@@ -11532,6 +11533,10 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
 						    gLastUsedAbility = ABILITY_SOLID_ROCK;
 						else if (SearchTraits(battlerTraits, ABILITY_PRISM_ARMOR))
 						    gLastUsedAbility = ABILITY_PRISM_ARMOR;
+						else if (SearchTraits(battlerTraits, ABILITY_MISTY_SHROUD))
+						    gLastUsedAbility = ABILITY_MISTY_SHROUD;
+						else if (SearchTraits(battlerTraits, ABILITY_FOGGY_CLOAK))
+						    gLastUsedAbility = ABILITY_FOGGY_CLOAK;
             gBattleStruct->moveResultFlags[ctx->battlerDef] |= MOVE_RESULT_MISSED;
             gLastLandedMoves[ctx->battlerDef] = 0;
             gBattleStruct->missStringId[ctx->battlerDef] = B_MSG_AVOIDED_DMG;

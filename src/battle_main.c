@@ -4859,6 +4859,8 @@ u32 GetBattlerTotalSpeedStat(u32 battler)
             speed += baseSpeed;
         if (SearchTraits(battlerTraits, ABILITY_SLUSH_RUSH) && (GetAttackerWeather(battler, GetWeather()) & (B_WEATHER_SNOW | B_WEATHER_HAIL)))
             speed += baseSpeed;
+        if (SearchTraits(battlerTraits, ABILITY_SPECTRAL_RUSH) && (GetAttackerWeather(battler, GetWeather()) & B_WEATHER_FOG))
+            speed += baseSpeed;
     }
 
     // other abilities	
