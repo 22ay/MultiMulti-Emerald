@@ -10150,9 +10150,9 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
     if (SearchTraits(battlerTraits, ABILITY_OVEREXERTION))
 		{
       if (gBattleMons[battlerAtk].hp >= (gBattleMons[battlerAtk].maxHP / 2))
-        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.7));
+        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.6));
 			else 
-				modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.35));
+				modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.3));
 		}
     
 
@@ -11026,9 +11026,9 @@ static inline uq4_12_t GetAttackerItemsModifier(u32 battlerAtk, uq4_12_t typeEff
         {
             firstOrb = FALSE;
             if (GetNonDynamaxMaxHP(ctx->battlerAtk) >= (gBattleMons[ctx->battlerAtk].maxHP / 2))
-                percentBoost = uq4_12_multiply_half_down(percentBoost, UQ_4_12(1.7)); //Life Orb damage is doubled when at least half HP
+                percentBoost = uq4_12_multiply_half_down(percentBoost, UQ_4_12(1.6)); //Life Orb damage is doubled when at least half HP
             else
-                percentBoost = uq4_12_multiply_half_down(percentBoost, UQ_4_12(1.35));
+                percentBoost = uq4_12_multiply_half_down(percentBoost, UQ_4_12(1.3));
         }
     }
 
