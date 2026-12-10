@@ -4006,8 +4006,8 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .name = _("Goliath"),
         .description = COMPOUND_STRING("HP is added to stats."),
         .longDescription = COMPOUND_STRING("33% of this Pokémon's HP\n"
-                                           "stat is added to it's\n"
-                                           "other stats."),
+                                           "stat is added to it's other\n"
+                                           "stats, except Speed."),
         .aiRating = 6,
     },
 
@@ -4401,7 +4401,98 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
                                            "move, the attacker is paralyzed."),
         .aiRating = 6,
     },
-
-
+    
+    [ABILITY_GRASSY_GLIDER] =
+    {
+        .name = _("Grassy Glider"),
+        .description = COMPOUND_STRING("Double speed in Grassy."),
+        .longDescription = COMPOUND_STRING("This Pokémon's speed is\n"
+                                           "doubled in Grassy Terrain."),
+        .aiRating = 6,
+    },
+    
+    [ABILITY_MISTY_SHROUD] =
+    {
+        .name = _("Misty Shroud"),
+        .description = COMPOUND_STRING("Protected in Misty."),
+        .longDescription = COMPOUND_STRING("This Pokémon is immune to\n"
+                                           "Special attacks in Misty\n"
+                                           "Terrain."),
+        .aiRating = 6,
+    },
+    
+    [ABILITY_PSYCHIC_SHIELD] =
+    {
+        .name = _("Psychic Shield"),
+        .description = COMPOUND_STRING("Psychic Terrain ups Sp.Def."),
+        .longDescription = COMPOUND_STRING("When this Pokémon is in Psychic\n"
+                                           "Terrain, its Special Defense is\n"
+                                           "increased by 50%."),
+        .aiRating = 6,
+    },
+    
+    [ABILITY_SPECTRAL_RUSH] =
+    {
+        .name = _("Spectral Rush"),
+        .description = COMPOUND_STRING("Double speed in Fog."),
+        .longDescription = COMPOUND_STRING("This Pokémon's speed is\n"
+                                           "doubled in the Fog."),
+        .aiRating = 6,
+    },
+    
+    [ABILITY_FOGGY_CLOAK] =
+    {
+        .name = _("Foggy Cloak"),
+        .description = COMPOUND_STRING("Protected in Fog."),
+        .longDescription = COMPOUND_STRING("This Pokémon is immune to\n"
+                                           "Physical attacks in Fog"),
+        .aiRating = 6,
+    },
+    
+    [ABILITY_WICKED_PACT] =
+    {
+        .name = _("Wicked Pact"),
+        .description = COMPOUND_STRING("Cursed for power"),
+        .longDescription = COMPOUND_STRING("This Pokémon is afflicted\n"
+                                           "with Curse, losing 1/4 HP\n"
+                                           "each turn. But, it deals\n"
+                                           "double damage, and heals\n"
+                                           "when it hurts or faints foe."),
+        .aiRating = 6,
+    },
+    
+    [ABILITY_OVEREXERTION] =
+    {
+        .name = _("Overexertion"),
+        .description = COMPOUND_STRING("Stronger at a price."),
+        .longDescription = COMPOUND_STRING("This Pokémon deals 35% more\n"
+                                           "damage, but loses 1/10th HP\n"
+                                           "everytime it attacks."),
+        .aiRating = 6,
+    },
+    
+    [ABILITY_FULL_POWER] =
+    {
+        .name = _("Full Power"),
+        .description = COMPOUND_STRING("Strong but recharges."),
+        .longDescription = COMPOUND_STRING("This Pokémon deals double\n"
+                                           "damage, but all their\n"
+                                           "attacking moves need\n"
+                                           "to recharge if they do\n"
+                                           "not faint foe."),
+        .aiRating = 6,
+    },
+    
+    [ABILITY_CALCULATION] =
+    {
+        .name = _("Calculation"),
+        .description = COMPOUND_STRING("Ups defense on entry."),
+        .longDescription = COMPOUND_STRING("When this Pokémon switches in\n"
+                                           "its weaker defense is raised by\n"
+                                           "one stage. Its Defense or Special\n"
+                                           "Defense is raised depending on\n"
+                                           "incoming attacks."),
+        .aiRating = 6,
+    },
 
 };
