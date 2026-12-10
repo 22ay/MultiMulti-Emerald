@@ -10478,6 +10478,13 @@ static inline u32 CalcDefenseStat(struct DamageContext *ctx)
         if (ctx->updateFlags)
             RecordAbilityBattle(battlerDef, ABILITY_GRASS_PELT);
     }
+    if (SearchTraits(battlerTraits, ABILITY_PSYCHIC_SHIELD)
+     && (GetAttackerTerrain(battlerDef, GetTerrain()) & BATTLE_FIELD_PSYCHIC_TERRAIN) && !usesDefStat)
+    {
+        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.5));
+        if (ctx->updateFlags)
+            RecordAbilityBattle(battlerDef, ABILITY_PSYCHIC_SHIELD);
+    }
     if (SearchTraits(battlerTraits, ABILITY_FLOWER_GIFT)
      && gBattleMons[battlerDef].species == SPECIES_CHERRIM_SUNSHINE && IsBattlerWeatherAffected(battlerDef, B_WEATHER_SUN) && !usesDefStat)
     {
@@ -11502,7 +11509,8 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
 				|| (SearchTraits(battlerTraits, ABILITY_HEATPROOF) && ctx->moveType == TYPE_FIRE)
 				|| (SearchTraits(battlerTraits, ABILITY_SOLID_ROCK) && modifier <= UQ_4_12(0.5))
 				|| (SearchTraits(battlerTraits, ABILITY_FILTER) && modifier <= UQ_4_12(0.5))
-				|| (SearchTraits(battlerTraits, ABILITY_PRISM_ARMOR) && modifier <= UQ_4_12(0.5)))
+				|| (SearchTraits(battlerTraits, ABILITY_PRISM_ARMOR) && modifier <= UQ_4_12(0.5))
+				|| (SearchTraits(battlerTraits, ABILITY_MISTY_SHROUD) && GetAttackerTerrain(ctx->battlerDef, GetTerrain()) & BATTLE_FIELD_MISTY_TERRAIN && IsBattleMoveSpecial(ctx->move))) //Misty Shroud nullifies special moves if mon is in Misty Terrain 
         && GetMovePower(ctx->move) != 0)
     {
         modifier = UQ_4_12(0.0);
