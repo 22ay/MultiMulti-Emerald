@@ -615,7 +615,10 @@ static enum ItemEffect TryLifeOrbShellBell(u32 battlerAtk)
         && !IsFutureSightAttackerInParty(battlerAtk, gBattlerTarget, gCurrentMove))
         {
             firstOrb = FALSE;
-            hpValue2 = GetNonDynamaxMaxHP(battlerAtk) / 10;
+            if (GetNonDynamaxMaxHP(battlerAtk) >= (gBattleMons[battlerAtk].maxHP / 2))
+                hpValue2 = GetNonDynamaxMaxHP(battlerAtk) / 10; 
+            else
+                hpValue2 = GetNonDynamaxMaxHP(battlerAtk) / 5; //Life Orb recoil is doubled under half hp
             if (hpValue2 == 0) //minmum of 1
                 hpValue2 = 1;
             hpValue -= hpValue2;

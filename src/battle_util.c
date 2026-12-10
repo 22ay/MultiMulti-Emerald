@@ -5936,7 +5936,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             // Prevent Innards Out effect if Future Sight user is currently not on field
             if (!IsFutureSightAttackerInParty(gBattlerAttacker, gBattlerTarget, gCurrentMove))
             {
-                returnDamage += (GetNonDynamaxMaxHP(gBattlerTarget) - gBattleMons[gBattlerTarget].hp); //New Innards Out now deals damage based on HP lost before dying. TODO: Is it using the HP it has before fainting? Debug
+                returnDamage += (GetNonDynamaxMaxHP(gBattlerTarget) - gBattleStruct->moveDamage[gBattlerTarget]); //New Innards Out now deals damage based on HP lost before dying. TODO: Debug?
                 PushTraitStack(battler, ABILITY_INNARDS_OUT);
                 BattleScriptCall(BattleScript_InnardsOutDmg);
                 effect++;
@@ -6955,6 +6955,20 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             gBattlerAttacker = battler;
 						SetPassiveDamageAmount(gBattlerAttacker, gBattleStruct->moveDamage[gBattlerTarget]);
             PushTraitStack(battler, ABILITY_SYNCHRONIZE);
+            BattleScriptCall(BattleScript_InnardsOutDmg);
+            effect++;
+        }
+        else if (SearchTraits(battlerTraits, ABILITY_OVEREXERTION)
+         && !(gBattleStruct->moveResultFlags[gBattlerTarget] & MOVE_RESULT_NO_EFFECT)
+         && IsBattlerAlive(gBattlerTarget)
+         && IsBattlerAlive(gBattlerAttacker))
+         {
+            gBattlerAttacker = battler;
+            if (GetNonDynamaxMaxHP(gBattlerAttacker) >= (gBattleMons[gBattlerAttacker].maxHp / 2))
+						    SetPassiveDamageAmount(gBattlerAttacker, GetNonDynamaxMaxHP(gBattlerAttacker) / 10);
+						else
+						    SetPassiveDamageAmount(gBattlerAttacker, GetNonDynamaxMaxHP(gBattlerAttacker) / 5);
+            PushTraitStack(battler, ABILITY_OVEREXERTION);
             BattleScriptCall(BattleScript_InnardsOutDmg);
             effect++;
         }
@@ -10133,6 +10147,14 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
             modifier = UQ_4_12(2.0);
     }
     
+    if (SearchTraits(battlerTraits, ABILITY_OVEREXERTION))
+		{
+      if (gBattleMons[battlerAtk].hp >= (gBattleMons[battlerAtk].maxHP / 2))
+        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.7));
+			else 
+				modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(1.35));
+		}
+    
 
     // target's abilities
     if (BattlerHasTrait(battlerDef, ABILITY_THICK_FAT)
@@ -10997,13 +11019,16 @@ static inline uq4_12_t GetAttackerItemsModifier(u32 battlerAtk, uq4_12_t typeEff
          && typeEffectivenessModifier >= UQ_4_12(2.0))
         {
             firstBelt = FALSE;
-            percentBoost = uq4_12_multiply_half_down(percentBoost, UQ_4_12(1.2));
+            percentBoost = uq4_12_multiply_half_down(percentBoost, UQ_4_12(1.25));
         }
 
         if (GetItemHoldEffect(item) == HOLD_EFFECT_LIFE_ORB && (firstOrb || GetConfig(B_ALLOW_HELD_DUPES)))
         {
             firstOrb = FALSE;
-            percentBoost = uq4_12_multiply_half_down(percentBoost, UQ_4_12(1.3));
+            if (GetNonDynamaxMaxHP(ctx->battlerAtk) >= (gBattleMons[ctx->battlerAtk].maxHP / 2))
+                percentBoost = uq4_12_multiply_half_down(percentBoost, UQ_4_12(1.7)); //Life Orb damage is doubled when at least half HP
+            else
+                percentBoost = uq4_12_multiply_half_down(percentBoost, UQ_4_12(1.35));
         }
     }
 
