@@ -4449,9 +4449,9 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .aiRating = 6,
     },
     
-    [ABILITY_WICKED_PACT] =
+    [ABILITY_WICKED_POWER] =
     {
-        .name = _("Wicked Pact"),
+        .name = _("Wicked Power"),
         .description = COMPOUND_STRING("Cursed for power"),
         .longDescription = COMPOUND_STRING("This Pokémon is afflicted\n"
                                            "with Curse, losing 1/4 HP\n"
