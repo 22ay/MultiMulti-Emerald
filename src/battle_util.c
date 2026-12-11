@@ -4558,6 +4558,40 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
                 effect++;
             }
         }
+        if ((traitCheck = SearchTraits(battlerTraits, ABILITY_CALCULATION)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1])
+        {
+					  //Calculation raises the weaker defense on switch in
+            enum Stat statId
+            u32 defCheck = 0, spDefCheck = 0;
+   
+                if (IsBattlerAlive(battler))
+                {
+                    defCheck += gBattleMons[battler].defense
+                                * gStatStageRatios[gBattleMons[battler].statStages[STAT_DEF]][0]
+                                / gStatStageRatios[gBattleMons[battler].statStages[STAT_DEF]][1];
+                    spDefCheck += gBattleMons[battler].spDefense
+                                  * gStatStageRatios[gBattleMons[battler].statStages[STAT_SPDEF]][0]
+                                  / gStatStageRatios[gBattleMons[battler].statStages[STAT_SPDEF]][1];
+                }
+
+            if (spDefCheck < defCheck)
+                statId = STAT_SPDEF;
+            else
+                statId = STAT_DEF;
+
+            gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1] = TRUE;
+
+            if (CompareStat(battler, statId, MAX_STAT_STAGE, CMP_LESS_THAN))
+            {
+                SET_STATCHANGER(statId, 1, FALSE);
+                SaveBattlerAttacker(gBattlerAttacker);
+                gBattlerAttacker = battler;
+                PREPARE_STAT_BUFFER(gBattleTextBuff1, statId);
+                PushTraitStack(battler, ABILITY_CALCULATION);
+                BattleScriptPushCursorAndCallback(BattleScript_AttackerDownloadStatRaise);
+                effect++;
+            }
+        }
         if ((traitCheck = SearchTraits(battlerTraits, ABILITY_DARK_AURA)) && !gSpecialStatuses[battler].switchInTraitDone[traitCheck - 1])
             effect += CommonSwitchInAbilities(battler, ABILITY_DARK_AURA, traitCheck, BattleScript_DarkAuraActivates);
 
@@ -5710,6 +5744,24 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             gEffectBattler = gBattlerAbility = battler;
             PushTraitStack(battler, ABILITY_STAMINA);
             BattleScriptCall(BattleScript_TargetAbilityStatRaiseRetStamina);
+            effect++;
+        }
+        if (SearchTraits(battlerTraits, ABILITY_CALCULATION)
+         && gBattlerAttacker != gBattlerTarget
+         && IsBattlerTurnDamaged(gBattlerTarget)
+         && IsBattlerAlive(battler))
+        {
+            gEffectBattler = gBattlerAbility = battler;
+            if (CompareStat(battler, STAT_DEF, MAX_STAT_STAGE, CMP_LESS_THAN) && IsBattleMovePhysical(gCurrentMove))
+            {
+                SET_STATCHANGER(STAT_DEF, 1, FALSE);
+            }
+            else if (CompareStat(battler, STAT_SPDEF, MAX_STAT_STAGE, CMP_LESS_THAN) && IsBattleMoveSpecial(gCurrentMove))
+            {
+                SET_STATCHANGER(STAT_SPDEF, 1, FALSE);
+            }
+            PushTraitStack(battler, ABILITY_CALCULATION);
+            BattleScriptCall(BattleScript_TargetAbilityStatRaiseRetCalculation);
             effect++;
         }
         if (SearchTraits(battlerTraits, ABILITY_BERSERK)

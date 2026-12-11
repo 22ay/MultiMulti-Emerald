@@ -9507,6 +9507,14 @@ BattleScript_TargetAbilityStatRaiseRetStamina::
 	call BattleScript_StatUp
 BattleScript_TargetAbilityStatRaiseRetStamina_End:
 	return
+	
+BattleScript_TargetAbilityStatRaiseRetCalculation::
+	statbuffchange BS_TARGET, STAT_CHANGE_ALLOW_PTR | STAT_CHANGE_ONLY_CHECKING, BattleScript_TargetAbilityStatRaiseRetCalculation_End
+	call BattleScript_AbilityPopUp
+	statbuffchange BS_TARGET, STAT_CHANGE_CERTAIN, BattleScript_TargetAbilityStatRaiseRetCalculation_End
+	call BattleScript_StatUp
+BattleScript_TargetAbilityStatRaiseRetCalculation_End:
+	return
 
 BattleScript_TargetAbilityStatRaiseRetStamina2::
 	saveattacker

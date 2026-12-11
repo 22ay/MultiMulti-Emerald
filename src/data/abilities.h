@@ -4494,5 +4494,26 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
                                            "incoming attacks."),
         .aiRating = 6,
     },
+    
+    [ABILITY_PERSERVERANCE] =
+    {
+        .name = _("Perserverance"),
+        .description = COMPOUND_STRING("Boosts Sp.Def when hit."),
+        .longDescription = COMPOUND_STRING("Raises Special Defense by\n"
+                                           "1 stage each time the\n"
+                                           "Pokémon is hit by an\n"
+                                           "attack."),
+        .aiRating = 6,
+    },
+    
+    [ABILITY_P_POWER] =
+    {
+        .name = _("P Power"),
+        .description = COMPOUND_STRING("Double Special Attack"),
+        .longDescription = COMPOUND_STRING("This Pokémon's Special Attack\n"
+                                           "is doubled."),
+        .aiRating = 6,
+    },
+    
 
 };
