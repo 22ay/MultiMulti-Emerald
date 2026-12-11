@@ -5772,7 +5772,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             BattleScriptCall(BattleScript_CursedBodyActivates);
             effect++;
           }
-          if (RandomPercentage(RNG_ACCURSED_BODY, 30) && !gBattleMons[gBattlerAttacker].volatiles.cursed)
+          if ((RandomPercentage(RNG_ACCURSED_BODY, 30) || SearchTraits(battlerTraits, ABILITY_WICKED_PACT)) && !gBattleMons[gBattlerAttacker].volatiles.cursed)
           {
             gBattleMons[gBattlerAttacker].volatiles.cursed = TRUE; //Cursed Body now also has a chance to curse the attacker
             PushTraitStack(battler, ABILITY_CURSED_BODY);
@@ -6883,14 +6883,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 				{
 					  gSpecialStatuses[battler].extraMoveUsed = TRUE;
 						gBattlerAttacker = gBattlerAbility = battler;
-						if (IsDanceMove(gCurrentMove))
-						{
-							 gCalledMove = gCurrentMove;
-						}
-						else if (IsSoundMove(gCurrentMove))
-						{
-							 gCalledMove = gCurrentMove;
-						}
+						gCalledMove = gCurrentMove;
 						gBattlerTarget = gBattleStruct->moveTarget[battler];
             PushTraitStack(battler, ABILITY_OWN_TEMPO);
             BattleScriptExecute(BattleScript_ExtraMoveActivates);
@@ -6908,6 +6901,20 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 					  gBattlerAttacker = battler;
 						gBattlerTarget = gBattleStruct->moveTarget[battler];
 					  PushTraitStack(battler, ABILITY_GLUTTONY);
+					  BattleScriptExecute(BattleScript_VoltAbsorbDrain);
+						SetHealAmount(battler, gBattleStruct->moveDamage[gBattlerTarget] / 2);
+					  effect++;
+				}
+				else if (SearchTraits(battlerTraits, ABILITY_WICKED_PACT)
+				&& IsBattlerAlive(gBattlerTarget)
+				&& !IsBattlerAtMaxHp(gBatllerAttacker)
+				&& !gProtectStructs[gBattlerAttacker].confusionSelfDmg
+				&& IsBattlerTurnDamaged(gBattlerTarget)
+				&& !gBattleMons[battler].volatiles.healBlock)
+				{
+					  gBattlerAttacker = battler;
+						gBattlerTarget = gBattleStruct->moveTarget[battler];
+					  PushTraitStack(battler, ABILITY_WICKED_PACT);
 					  BattleScriptExecute(BattleScript_VoltAbsorbDrain);
 						SetHealAmount(battler, gBattleStruct->moveDamage[gBattlerTarget] / 2);
 					  effect++;
@@ -9563,6 +9570,13 @@ u32 CalcMoveBasePowerAfterModifiers(struct DamageContext *ctx)
 				
 		if (SearchTraits(battlerTraits, ABILITY_ACCELERATION) && priority > 0)
 		    modifier = uq4_12_multiply(modifier, UQ_4_12(1.3));
+		    
+		if (SearchTraits(battlerTraits, ABILITY_WICKED_PACT))
+		    {
+					modifier = uq4_12_multiply(modifier, UQ_4_12(1.5));
+					gBattleMons[battlerAtk].volatiles.cursed = TRUE;
+					//Don´t know if I can apply volatile here; TODO: will debug later
+				}
 
     // field abilities
     if ((IsAbilityOnField(ABILITY_DARK_AURA) && moveType == TYPE_DARK)
