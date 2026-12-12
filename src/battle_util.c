@@ -10054,6 +10054,10 @@ static inline u32 CalcAttackStat(struct DamageContext *ctx)
      && IsBattleMoveSpecial(move))
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(2.0));
         
+    if (SearchTraits(battlerTraits, ABILITY_P_POWER)
+     && IsBattleMoveSpecial(move))
+        modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(2.0));
+        
     if (SearchTraits(battlerTraits, ABILITY_FULL_POWER))
         modifier = uq4_12_multiply_half_down(modifier, UQ_4_12(2.0));
         
