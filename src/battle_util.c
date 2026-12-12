@@ -5689,6 +5689,17 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             BattleScriptCall(BattleScript_TargetAbilityStatRaiseRetRunAway);
             effect++;
         }
+        if (SearchTraits(battlerTraits, ABILITY_PERSERVERANCE)
+         && IsBattlerTurnDamaged(battler)
+         && IsBattlerAlive(battler)
+         && HadMoreThanHalfHpNowDoesnt(battler)
+         && CompareStat(battler, STAT_SPDEF, MAX_STAT_STAGE, CMP_LESS_THAN))
+        {
+            gEffectBattler = battler;
+            PushTraitStack(battler, ABILITY_PERSERVERANCE);
+            BattleScriptCall(BattleScript_TargetAbilityStatRaiseRetPerserverance2);
+            effect++;
+        }
         if (SearchTraits(battlerTraits, ABILITY_ANGER_SHELL)
          && IsBattlerTurnDamaged(battler)
          && IsBattlerAlive(battler)
@@ -5736,7 +5747,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             effect++;
         }
         if (SearchTraits(battlerTraits, ABILITY_STAMINA)
-         && gBattlerAttacker != gBattlerTarget
+         && gBattlerAttacker != gBattlerTarget //TODO: Use confusion check here instead. Might make signature moves that make mon attack itself to activate these kinds of abilities
          && IsBattlerTurnDamaged(gBattlerTarget)
          && IsBattlerAlive(battler)
          && CompareStat(battler, STAT_DEF, MAX_STAT_STAGE, CMP_LESS_THAN))
@@ -5795,6 +5806,17 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             gEffectBattler = gBattlerAbility = battler;
             PushTraitStack(battler, ABILITY_RUN_AWAY);
             BattleScriptCall(BattleScript_TargetAbilityStatRaiseRetRunAway2);
+            effect++;
+        }
+        if (SearchTraits(battlerTraits, ABILITY_PERSERVERANCE)
+         && gBattlerAttacker != gBattlerTarget
+         && IsBattlerTurnDamaged(gBattlerTarget)
+         && IsBattlerAlive(battler)
+         && CompareStat(battler, STAT_SPDEF, MAX_STAT_STAGE, CMP_LESS_THAN))
+        {
+            gEffectBattler = gBattlerAbility = battler;
+            PushTraitStack(battler, ABILITY_PERSERVERANCE);
+            BattleScriptCall(BattleScript_TargetAbilityStatRaiseRetPerserverance);
             effect++;
         }
         if (SearchTraits(battlerTraits, ABILITY_WEAK_ARMOR)

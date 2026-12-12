@@ -9508,6 +9508,14 @@ BattleScript_TargetAbilityStatRaiseRetStamina::
 BattleScript_TargetAbilityStatRaiseRetStamina_End:
 	return
 	
+BattleScript_TargetAbilityStatRaiseRetPerserverance::
+	setstatchanger STAT_SPDEF, 1, FALSE
+	call BattleScript_AbilityPopUp
+	statbuffchange BS_TARGET, STAT_CHANGE_CERTAIN, BattleScript_TargetAbilityStatRaiseRetPerserverance_End
+	call BattleScript_StatUp
+BattleScript_TargetAbilityStatRaiseRetPerserverance_End:
+	return
+	
 BattleScript_TargetAbilityStatRaiseRetCalculation::
 	statbuffchange BS_TARGET, STAT_CHANGE_ALLOW_PTR | STAT_CHANGE_ONLY_CHECKING, BattleScript_TargetAbilityStatRaiseRetCalculation_End
 	call BattleScript_AbilityPopUp
@@ -9524,6 +9532,17 @@ BattleScript_TargetAbilityStatRaiseRetStamina2::
 	statbuffchange BS_ATTACKER, STAT_CHANGE_CERTAIN, BattleScript_TargetAbilityStatRaiseRetStamina2_End
 	call BattleScript_StatUp
 BattleScript_TargetAbilityStatRaiseRetStamina2_End:
+	restoreattacker
+	return
+	
+BattleScript_TargetAbilityStatRaiseRetPerserverance2::
+	saveattacker
+	copybyte gBattlerAttacker, gEffectBattler
+	setstatchanger STAT_SPDEF, 1, FALSE
+	call BattleScript_AbilityPopUp
+	statbuffchange BS_ATTACKER, STAT_CHANGE_CERTAIN, BattleScript_TargetAbilityStatRaiseRetPerserverance2_End
+	call BattleScript_StatUp
+BattleScript_TargetAbilityStatRaiseRetPerserverance2_End:
 	restoreattacker
 	return
 

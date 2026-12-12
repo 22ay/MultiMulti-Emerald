@@ -534,6 +534,8 @@ extern const u8 BattleScript_TargetAbilityStatRaiseRetRunAway2[];
 extern const u8 BattleScript_TargetAbilityStatRaiseRetSteam[];
 extern const u8 BattleScript_TargetAbilityStatRaiseRetThermal[];
 extern const u8 BattleScript_TargetAbilityStatRaiseRetCalculation[];
+extern const u8 BattleScript_TargetAbilityStatRaiseRetPerserverance[];
+extern const u8 BattleScript_TargetAbilityStatRaiseRetPerserverance2[];
 extern const u8 BattleScript_RemoveElectricType[];
 extern const u8 BattleScript_SeedSowerActivates[];
 extern const u8 BattleScript_BerserkActivates[];
