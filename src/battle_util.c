@@ -5975,6 +5975,17 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
             BattleScriptCall(BattleScript_TargetsStatWasMaxedOut);
             effect++;
         }
+        if (SearchTraits(battlerTraits, ABILITY_PERSERVERANCE)
+        && gSpecialStatuses[battler].criticalHit
+        && IsBattlerTurnDamaged(battler)
+        && IsBattlerAlive(battler)
+        && CompareStat(battler, STAT_SPDEF, MAX_STAT_STAGE, CMP_LESS_THAN))
+        {
+            SET_STATCHANGER(STAT_SPDEF, MAX_STAT_STAGE - gBattleMons[battler].statStages[STAT_SPEED], FALSE);
+            PushTraitStack(battler, ABILITY_PERSERVERANCE);
+            BattleScriptCall(BattleScript_TargetsStatWasMaxedOut);
+            effect++;
+        }
         if (SearchTraits(battlerTraits, ABILITY_GOOEY)
          && IsBattlerAlive(gBattlerAttacker)
          && (CompareStat(gBattlerAttacker, STAT_SPEED, MIN_STAT_STAGE, CMP_GREATER_THAN) || BattlerHasTrait(gBattlerAttacker, ABILITY_MIRROR_ARMOR))
