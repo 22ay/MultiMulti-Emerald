@@ -2527,6 +2527,10 @@ static void PassiveDataHpUpdate(u32 battler, const u8 *nextInstr)
 
 static void MoveDamageDataHpUpdate(u32 battler, u32 scriptBattler, const u8 *nextInstr)
 {
+    u32 defAlly = BATTLE_PARTNER(battler);
+    u32 allyHasForbearance = BattlerHasTrait(defAlly, ABILITY_FORBEARANCE);
+    u32 storedDamage = 0;
+
     if (gBattleStruct->moveResultFlags[gBattlerTarget] & MOVE_RESULT_NO_EFFECT)
     {
         gBattlescriptCurrInstr = nextInstr;
@@ -2590,16 +2594,31 @@ static void MoveDamageDataHpUpdate(u32 battler, u32 scriptBattler, const u8 *nex
                 gBideTarget[battler] = gBattlerAttacker;
             else
                 gBideTarget[battler] = gBattlerTarget;
-
-            // Deal damage to the battler
-            if (gBattleMons[battler].hp > gBattleStruct->moveDamage[battler])
+                
+            if (allyHasForbearance) //Mon with Forbearance should take damage received from ally instead. TODO: Test
             {
-                gBattleMons[battler].hp -= gBattleStruct->moveDamage[battler];
+                storedDamage += (gBattleStruct->moveDamage[battler] + gBattleStruct->moveDamage[defAlly]);
+                if (gBattleMons[defAlly].hp > storedDamage)
+                {
+                    gBattleMons[defAlly].hp -= storedDamage;
+                }
+                else
+                {
+                    storedDamage = gBattleMons[defAlly].hp;
+                    gBattleMons[defAlly].hp = 0;
+                }
             }
-            else
+            else //Ally does not have Forbearance, deal normal damage to battler
             {
-                gBattleStruct->moveDamage[battler] = gBattleMons[battler].hp;
-                gBattleMons[battler].hp = 0;
+                if (gBattleMons[battler].hp > gBattleStruct->moveDamage[battler])
+                {
+                    gBattleMons[battler].hp -= gBattleStruct->moveDamage[battler];
+                }
+                else
+                {
+                    gBattleStruct->moveDamage[battler] = gBattleMons[battler].hp;
+                    gBattleMons[battler].hp = 0;
+                }
             }
             gProtectStructs[battler].assuranceDoubled = TRUE;
             gProtectStructs[battler].revengeDoubled |= 1u << gBattlerAttacker;

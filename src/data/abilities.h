@@ -4515,5 +4515,15 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .aiRating = 6,
     },
     
+    [ABILITY_FORBEARANCE] =
+    {
+        .name = _("Forbearance"),
+        .description = COMPOUND_STRING("Shields ally"),
+        .longDescription = COMPOUND_STRING("This Pokémon's protects ally\n"
+                                           "from incoming damage, receiving\n"
+                                           "it instead."),
+        .aiRating = 6,
+    },
+    
 
 };
