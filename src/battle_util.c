@@ -1479,7 +1479,7 @@ void PrepareStringBattle(enum StringID stringId, u32 battler)
                 stringId = STRINGID_STATSWONTDECREASE;
             }
         }
-				else if (SearchTraits(battlerTraits, ABILITY_STEADFAST)
+		else if (SearchTraits(battlerTraits, ABILITY_STEADFAST)
          && gProtectStructs[gBattlerTarget].contraryCompetitive == FALSE)
         {
             if (CompareStat(gBattlerTarget, STAT_SPEED, MAX_STAT_STAGE, CMP_LESS_THAN))
@@ -12944,7 +12944,7 @@ bool32 CantPickupItem(u32 battler)
     bool8 hasUsedHeldItem = FALSE;
     for (u32 i = 0; i < MAX_MON_ITEMS; i++)
     {
-        if (GetBattlerPartyState(battler)->usedHeldItems[i]);
+        if (GetBattlerPartyState(battler)->usedHeldItems[i])
         {
             hasUsedHeldItem = TRUE;
             break;
@@ -14632,7 +14632,7 @@ bool32 BattlerHasHeldItem(u32 battler, u32 item, bool32 checkNegating)
 
     for (int i = 0; i < MAX_MON_ITEMS; i++)
     {
-        if((gBattleMons[battler].items[i] == item))
+        if(gBattleMons[battler].items[i] == item)
             return TRUE;
     }
        return FALSE;

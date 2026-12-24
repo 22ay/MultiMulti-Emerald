@@ -1322,7 +1322,7 @@ static void Cmd_attackcanceler(void)
             gBattlerAbility = battler;
             return;
         }
-				else if (gBattleStruct->bouncedMoveIsUsed && BattlerHasTrait(ctx.battlerDef, ABILITY_MIRROR_ARMOR))
+		else if (gBattleStruct->bouncedMoveIsUsed && BattlerHasTrait(ctx.battlerDef, ABILITY_MIRROR_ARMOR))
         {
             PushTraitStack(gBattlerTarget, ABILITY_MIRROR_ARMOR);
             BattleScriptCall(BattleScript_MagicBounce);
@@ -1777,9 +1777,9 @@ s32 CalcCritChanceStage(u32 battlerAtk, u32 battlerDef, u32 move, bool32 recordA
         abilityDef = ABILITY_BATTLE_ARMOR;
     else if (gAiLogicData->aiCalcInProgress ? AI_BATTLER_HAS_TRAIT(battlerDef, ABILITY_SHELL_ARMOR) : BattlerHasTrait(battlerDef, ABILITY_SHELL_ARMOR))
         abilityDef = ABILITY_SHELL_ARMOR;
-		else if (gAiLogicData->aiCalcInProgress ? AI_BATTLER_HAS_TRAIT(battlerDef, ABILITY_MULTISCALE) : BattlerHasTrait(battlerDef, ABILITY_MULTISCALE))
+	else if (gAiLogicData->aiCalcInProgress ? AI_BATTLER_HAS_TRAIT(battlerDef, ABILITY_MULTISCALE) : BattlerHasTrait(battlerDef, ABILITY_MULTISCALE))
         abilityDef = ABILITY_MULTISCALE;
-		else if (gAiLogicData->aiCalcInProgress ? AI_BATTLER_HAS_TRAIT(battlerDef, ABILITY_SHADOW_SHIELD) : BattlerHasTrait(battlerDef, ABILITY_SHADOW_SHIELD))
+	else if (gAiLogicData->aiCalcInProgress ? AI_BATTLER_HAS_TRAIT(battlerDef, ABILITY_SHADOW_SHIELD) : BattlerHasTrait(battlerDef, ABILITY_SHADOW_SHIELD))
         abilityDef = ABILITY_SHADOW_SHIELD;
 
     if (critChance != CRITICAL_HIT_BLOCKED && abilityDef)

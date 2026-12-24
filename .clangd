@@ -1,0 +1,18 @@
+CompileFlags:
+  Add:
+    - -Iinclude
+    - -Igflib
+    - -include
+    - global.h
+    - -D__INTELLISENSE__
+    - -DTESTING
+    - -DMODERN=1
+    - -ferror-limit=0
+Diagnostics:
+  Suppress:
+    - unused-includes
+    - gnu
+    - unknown-warning-option
+    - unknown-attributes
+    - deprecated-attributes
+    - asm-operand-widths
