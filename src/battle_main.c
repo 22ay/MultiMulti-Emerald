@@ -1961,7 +1961,7 @@ u8 CreateNPCTrainerPartyFromTrainer(struct Pokemon *party, const struct Trainer 
                 otIdType = OT_ID_PRESET;
                 fixedOtId = HIHALF(personalityValue) ^ LOHALF(personalityValue);
             }
-            
+
             // Apply level scaling
             #if B_LEVEL_SCALING_ENABLED && B_TRAINER_SCALING_ENABLED
             u8 scaledLevel = partyData[monIndex].lvl;
@@ -3994,7 +3994,7 @@ static void TryDoEventsBeforeFirstTurn(void)
             gChosenActionByBattler[i] = B_ACTION_NONE;
             gChosenMoveByBattler[i] = MOVE_NONE;
         }
-        
+
         TurnValuesCleanUp(FALSE);
         memset(&gSpecialStatuses, 0, sizeof(gSpecialStatuses));
         BattlePutTextOnWindow(gText_EmptyString3, B_WIN_MSG);
@@ -4849,10 +4849,10 @@ u32 GetBattlerTotalSpeedStat(u32 battler)
          || BattlerHasTrait(battler, ABILITY_MEGA_NIX)
          || BattlerHasTrait(battler, ABILITY_MEGA_CALIGO))
     {
-        if (SearchTraits(battlerTraits, ABILITY_SWIFT_SWIM)  && !SearchItemSlots(battlerItems, HOLD_EFFECT_UTILITY_UMBRELLA) 
+        if (SearchTraits(battlerTraits, ABILITY_SWIFT_SWIM)  && !SearchItemSlots(battlerItems, HOLD_EFFECT_UTILITY_UMBRELLA)
         && (GetAttackerWeather(battler, GetWeather()) & B_WEATHER_RAIN))
             speed += baseSpeed;
-        if (SearchTraits(battlerTraits, ABILITY_CHLOROPHYLL) && !SearchItemSlots(battlerItems, HOLD_EFFECT_UTILITY_UMBRELLA) 
+        if (SearchTraits(battlerTraits, ABILITY_CHLOROPHYLL) && !SearchItemSlots(battlerItems, HOLD_EFFECT_UTILITY_UMBRELLA)
         && (GetAttackerWeather(battler, GetWeather()) & B_WEATHER_SUN))
             speed += baseSpeed;
         if (SearchTraits(battlerTraits, ABILITY_SAND_RUSH) && (GetAttackerWeather(battler, GetWeather()) & B_WEATHER_SANDSTORM))
@@ -4863,11 +4863,11 @@ u32 GetBattlerTotalSpeedStat(u32 battler)
             speed += baseSpeed;
     }
 
-    // other abilities	
+    // other abilities
 		if (SearchTraits(battlerTraits, ABILITY_STEADFAST)
      && gBattleMons[battler].hp <= (gBattleMons[battler].maxHP / 2))
         speed += baseSpeed / 2;
-				
+
 		if (SearchTraits(battlerTraits, ABILITY_TANGLED_FEET) && gBattleMons[battler].volatiles.confusionTurns)
 		    speed += baseSpeed / 2;
 
@@ -4882,7 +4882,7 @@ u32 GetBattlerTotalSpeedStat(u32 battler)
 
     if (SearchTraits(battlerTraits, ABILITY_SURGE_SURFER) && (GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_ELECTRIC_TERRAIN))
         speed += baseSpeed;
-        
+
     if (SearchTraits(battlerTraits, ABILITY_GRASSY_GLIDER) && (GetAttackerTerrain(battler, GetTerrain()) & BATTLE_FIELD_GRASSY_TERRAIN))
         speed += baseSpeed;
 
@@ -4904,7 +4904,7 @@ u32 GetBattlerTotalSpeedStat(u32 battler)
         else if (occupiedSlots == 1 && MAX_MON_ITEMS > 1) // Only apply additional math if there are more than one item slot
             speed = uq4_12_multiply(speed, UQ_4_12(1.33)); // If pokemon has 1 item, speed boost reduced to 33% since there's a major jump between having no items and having even 1
         else if (MAX_MON_ITEMS > 1) // Further items then evenly reduce the remaining boost down to 1x effectiveness at full load
-            speed = uq4_12_multiply(speed, uq4_12_subtract(UQ_4_12(1.33),uq4_12_multiply(uq4_12_divide(UQ_4_12(0.33), UQ_4_12(MAX_MON_ITEMS - 1)), UQ_4_12(speed - 1)))); 
+            speed = uq4_12_multiply(speed, uq4_12_subtract(UQ_4_12(1.33),uq4_12_multiply(uq4_12_divide(UQ_4_12(0.33), UQ_4_12(MAX_MON_ITEMS - 1)), UQ_4_12(speed - 1))));
     }
     if (SearchTraits(battlerTraits, ABILITY_SLOW_START)  && gDisableStructs[battler].slowStartTimer != 0)
         speed /= 2;
@@ -4998,7 +4998,8 @@ s32 GetSignaturePriority(u32 species, u32 move)
 s32 GetBattleMovePriority(u32 battler, u32 move)
 {
     s32 priority = 0;
-		u32 basePower = CalcMoveBasePower(ctx);
+    struct DamageContext ctx = {0};
+	u32 basePower = GetSignatureBasePower(&ctx);
     enum Ability battlerTraits[MAX_MON_TRAITS];
     STORE_BATTLER_TRAITS(battler);
 
@@ -5137,7 +5138,7 @@ s32 GetWhichBattlerFasterArgs(struct BattleContext *ctx, bool32 ignoreChosenMove
                 else
                     strikesFirst = 1;
             }
-            
+
             if (battler1HasSlowandSteady ^ battler2HasSlowandSteady) // Flip the result only if exactly one battler has Slow and Steady
                 strikesFirst = -strikesFirst;
         }
@@ -5517,7 +5518,7 @@ static void TryChangingTurnOrderEffects(struct BattleContext *ctx, u32 *quickCla
         gProtectStructs[battler1].quickDraw = TRUE;
     // Quick Claw and Custap Berry
     if (!gProtectStructs[battler1].quickDraw
-     && ((BattlerHasHeldItemEffect(battler1, HOLD_EFFECT_QUICK_CLAW, TRUE)  && quickClawRandom[battler1]) 
+     && ((BattlerHasHeldItemEffect(battler1, HOLD_EFFECT_QUICK_CLAW, TRUE)  && quickClawRandom[battler1])
      || (BattlerHasHeldItemEffect(battler1, HOLD_EFFECT_CUSTAP_BERRY, TRUE) && HasEnoughHpToEatBerry(battler1, 4, GetBattlerHeldItemWithEffect(battler1, HOLD_EFFECT_CUSTAP_BERRY, TRUE)))))
         gProtectStructs[battler1].usedCustapBerry = TRUE;
 
@@ -6163,10 +6164,10 @@ enum Type GetDynamicMoveType(struct Pokemon *mon, u32 move, u32 battler, enum Mo
 
         case SIG_TYPE_FAIRY:
             return TYPE_FAIRY;
-            
+
         default:
             break;
-        
+
         }
     }
 
@@ -6295,7 +6296,7 @@ enum Type GetDynamicMoveType(struct Pokemon *mon, u32 move, u32 battler, enum Mo
         break;
     case EFFECT_NATURAL_GIFT:
         for (u32 i = 0; i < MAX_MON_ITEMS; i++) //Uses the first berry found for dependability
-        {   
+        {
             if (state == MON_IN_BATTLE)
             {
                 if (GetItemPocket(gBattleMons[battler].items[i]) == POCKET_BERRIES)
@@ -6359,7 +6360,7 @@ enum Type GetDynamicMoveType(struct Pokemon *mon, u32 move, u32 battler, enum Mo
         return TYPE_WATER;
     }
     else if (moveEffect == EFFECT_AURA_WHEEL
-     && species == SPECIES_MORPEKO_HANGRY 
+     && species == SPECIES_MORPEKO_HANGRY
      && !BattlerHasTrait(battler, ABILITY_NORMALIZE))
     {
         return TYPE_DARK;

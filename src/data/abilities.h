@@ -4020,7 +4020,7 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
                                            "afflicted by a status\n"
                                            "condition. Frostbite's\n"
                                            "Special Attack drop\n"
-																					 "is also ignored"),
+										   "is also ignored."),
         .aiRating = 6,
     },
 
