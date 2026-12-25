@@ -281,6 +281,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, u32 battler, u32 special, u3
 bool32 TryPrimalReversion(u32 battler);
 bool32 IsNeutralizingGasOnField(void);
 bool32 HasMoldBreakerTypeAbility(u32 battler);
+bool32 HasUnawareTypeAbility(u32 battler);
 u32 GetBattlerAbilityIgnoreMoldBreaker(u32 battler);
 u32 GetBattlerAbilityNoAbilityShield(u32 battler);
 u32 GetBattlerAbilityInternal(u32 battler, u32 ignoreMoldBreaker, u32 noAbilityShield);
@@ -373,6 +374,8 @@ u32 GetTerrain(void);
 u32 GetAttackerTerrain(u32 battler, u32 terrain);
 u32 GetFieldStatus(void);
 u32 GetAttackerFieldStatus(u32 battler, u32 fieldStatus);
+u32 GetSideStatus(u32 side);
+u32 GetAttackerSideStatus(u32 battler, u32 sideStatus);
 u32 GetBattlerMoveTargetType(u32 battler, u32 move);
 bool32 CanTargetBattler(u32 battlerAtk, u32 battlerDef, u16 move);
 void CopyMonLevelAndBaseStatsToBattleMon(u32 battler, struct Pokemon *mon);

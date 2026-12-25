@@ -105,7 +105,7 @@ struct SignatureMoveEntry
 };
 
 const struct SignatureMoveEntry *GetSignatureMoveEntry(u32 species, u32 move);
-u32 GetSignatureBasePower(u32 battler, u32 move, u32 basePower);
+u32 GetSignatureBasePower(struct DamageContext *ctx);
 s32 GetSignaturePriority(u32 species, u32 move);
 
 

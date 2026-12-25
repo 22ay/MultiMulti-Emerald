@@ -559,7 +559,6 @@ struct BattleVideo {
 struct BattlerState
 {
     u8 targetsDone[MAX_BATTLERS_COUNT];
-
     u32 commandingDondozo:1;
     u32 focusPunchBattlers:1;
     u32 multipleSwitchInBattlers:1;
@@ -777,7 +776,8 @@ struct BattleStruct
     u16 flingItem;
     u8 incrementEchoedVoice:1;
     u8 echoedVoiceCounter:3;
-    u8 padding3:4;
+		u8 unawareActive:1; //For new Unaware (defensive Mold Breaker)
+		u8 padding3:3;
 };
 
 struct AiBattleData

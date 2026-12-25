@@ -431,15 +431,15 @@ BattleScript_AbilityReflect::
 	call BattleScript_AbilityPopUp
     printstring STRINGID_PKMNRAISEDDEF
     waitstate
-	playanimation BS_BATTLER_0, B_ANIM_REFLECT
-    end3
+	playanimation BS_TARGET, B_ANIM_REFLECT
+    return
 
 BattleScript_AbilityLightScreen::
 	call BattleScript_AbilityPopUp
     printstring STRINGID_PKMNRAISEDSPDEF
     waitstate
-	playanimation BS_BATTLER_0, B_ANIM_LIGHTSCREEN
-    end3
+	playanimation BS_TARGET, B_ANIM_LIGHTSCREEN
+    return
 
 BattleScript_AbilityAuroraVeil::
 	call BattleScript_AbilityPopUp
@@ -2444,6 +2444,15 @@ BattleScript_EffectAquaRing::
 	printstring STRINGID_PKMNSURROUNDEDWITHVEILOFWATER
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_MoveEnd
+	
+BattleScript_WaterVeilSwitchIn::
+	jumpifvolatile BS_ATTACKER, VOLATILE_AQUA_RING, BattleScript_ButItFailed
+	copybyte gBattlerAbility, gBattlerAttacker
+	call BattleScript_AbilityPopUp
+	setvolatile BS_ATTACKER, VOLATILE_AQUA_RING
+	printstring STRINGID_PKMNSURROUNDEDWITHVEILOFWATER
+	waitmessage B_WAIT_TIME_LONG
+	end3
 
 BattleScript_EffectEmbargo::
 	attackcanceler
@@ -2489,13 +2498,6 @@ BattleScript_TryTailwindAbilitiesLoop_WindPower:
 	printstring STRINGID_BEINGHITCHARGEDPKMNWITHPOWER
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_TryTailwindAbilitiesLoop_Increment
-
-BattleScript_TryZephyrWindPower_Loop::
-	call BattleScript_AbilityPopUp
-	setvolatile BS_TARGET, VOLATILE_CHARGE_TIMER, 2
-	printstring STRINGID_ZEPHYRWINDPOWER
-	waitmessage B_WAIT_TIME_LONG
-	end3
 
 BattleScript_AbilityTailwind::
 	call BattleScript_AbilityPopUp
@@ -3198,6 +3200,16 @@ BattleScript_EffectFocusEnergy::
 	printfromtable gFocusEnergyUsedStringIds
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_MoveEnd
+	
+BattleScript_InnerFocusSwitchIn::
+	jumpifvolatile BS_ATTACKER, VOLATILE_DRAGON_CHEER, BattleScript_ButItFailed
+	jumpifvolatile BS_ATTACKER, VOLATILE_FOCUS_ENERGY, BattleScript_ButItFailed
+	copybyte gBattlerAbility, gBattlerAttacker
+	call BattleScript_AbilityPopUp
+	setfocusenergy BS_ATTACKER
+	printfromtable gFocusEnergyUsedStringIds
+	waitmessage B_WAIT_TIME_LONG
+	end3
 
 BattleScript_EffectConfuse::
 	attackcanceler
@@ -4356,6 +4368,7 @@ BattleScript_MementoTargetProtectEnd:
 BattleScript_EffectFocusPunch::
 	attackcanceler
 	jumpifnodamage BattleScript_HitFromAccCheck
+	jumpifability BS_ATTACKER, ABILITY_INNER_FOCUS, BattleScript_HitFromAccCheck
 	printstring STRINGID_PKMNLOSTFOCUS
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_MoveEnd
@@ -4385,6 +4398,19 @@ BattleScript_EffectChargeString:
 	printstring STRINGID_PKMNCHARGINGPOWER
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_MoveEnd
+	
+BattleScript_LightningRodCharge::
+  copybyte gBattlerAbility, gBattlerAttacker
+	setvolatile BS_ATTACKER, VOLATILE_CHARGE_TIMER, 2
+	setstatchanger STAT_SPDEF, 1, FALSE
+	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_LightningRodChargeString
+	jumpifbyte CMP_EQUAL, cMULTISTRING_CHOOSER, B_MSG_STAT_WONT_CHANGE, BattleScript_EffectChargeString
+	printfromtable gStatUpStringIds
+	waitmessage B_WAIT_TIME_LONG
+BattleScript_LightningRodChargeString:
+	printstring STRINGID_PKMNCHARGINGPOWER
+	waitmessage B_WAIT_TIME_LONG
+	end3
 
 BattleScript_EffectTaunt::
 	attackcanceler
@@ -5183,15 +5209,6 @@ BattleScript_FlameBodyHeal::
 	waitmessage B_WAIT_TIME_LONG
 	end2
 
-BattleScript_StaticHeal::
-	call BattleScript_AbilityPopUp
-	playanimation BS_ATTACKER, B_ANIM_SIMPLE_HEAL
-	healthbarupdate BS_ATTACKER, PASSIVE_HP_UPDATE
-	datahpupdate BS_ATTACKER, PASSIVE_HP_UPDATE
-	printstring STRINGID_ICEBODYHPGAIN
-	waitmessage B_WAIT_TIME_LONG
-	end2
-
 BattleScript_RegeneratorHeal::
 	call BattleScript_AbilityPopUp
 	playanimation BS_ATTACKER, B_ANIM_SIMPLE_HEAL
@@ -5209,6 +5226,23 @@ BattleScript_VitalSpiritHeal::
 	printstring STRINGID_VITALSPIRITHPGAIN
 	waitmessage B_WAIT_TIME_LONG
 	return
+	
+BattleScript_VoltAbsorbDrain::
+  playanimation BS_ATTACKER, B_ANIM_SIMPLE_HEAL
+	healthbarupdate BS_ATTACKER, PASSIVE_HP_UPDATE
+	datahpupdate BS_ATTACKER, PASSIVE_HP_UPDATE
+	printstring STRINGID_VOLTABSORBDRAIN
+	waitmessage B_WAIT_TIME_LONG
+	end2
+	
+BattleScript_SwitchInHeal::
+	call BattleScript_AbilityPopUp
+	playanimation BS_ATTACKER, B_ANIM_SIMPLE_HEAL
+	healthbarupdate BS_ATTACKER, PASSIVE_HP_UPDATE
+	datahpupdate BS_ATTACKER, PASSIVE_HP_UPDATE
+	printstring STRINGID_ICEBODYHPGAIN
+	waitmessage B_WAIT_TIME_LONG
+	end3
 
 BattleScript_HoneyGatherHeal::
 	call BattleScript_AbilityPopUp
@@ -5781,11 +5815,11 @@ BattleScript_AngerShellTryDef::
 BattleScript_AngerShellTrySpDef:
 	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPDEF, DECREASE, 1, BattleScript_AngerShellTryAttack, ANIM_ON
 BattleScript_AngerShellTryAttack:
-	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_ATK, INCREASE, 1, BattleScript_AngerShellTrySpAtk, ANIM_ON
+	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_ATK, INCREASE, 2, BattleScript_AngerShellTrySpAtk, ANIM_ON
 BattleScript_AngerShellTrySpAtk:
-	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPATK, INCREASE, 1, BattleScript_AngerShellTrySpeed, ANIM_ON
+	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPATK, INCREASE, 2, BattleScript_AngerShellTrySpeed, ANIM_ON
 BattleScript_AngerShellTrySpeed:
-	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPEED, INCREASE, 1, BattleScript_AngerShellRet, ANIM_ON
+	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPEED, INCREASE, 2, BattleScript_AngerShellRet, ANIM_ON
 BattleScript_AngerShellRet:
 	return
 
@@ -5794,12 +5828,12 @@ BattleScript_LastStandActivates::
 	jumpifstat BS_EFFECT_BATTLER, CMP_LESS_THAN, STAT_ATK, MAX_STAT_STAGE, BattleScript_LastStandTryDef
 	jumpifstat BS_EFFECT_BATTLER, CMP_LESS_THAN, STAT_SPATK, MAX_STAT_STAGE, BattleScript_LastStandTryDef
 	jumpifstat BS_EFFECT_BATTLER, CMP_LESS_THAN, STAT_SPEED, MAX_STAT_STAGE, BattleScript_LastStandTryDef
-	jumpifstat BS_EFFECT_BATTLER, CMP_GREATER_THAN, STAT_DEF, MIN_STAT_STAGE, BattleScript_LastStandTryDef
-	jumpifstat BS_EFFECT_BATTLER, CMP_EQUAL, STAT_SPDEF, MIN_STAT_STAGE, BattleScript_RestoreAttackerButItFailed
+	jumpifstat BS_EFFECT_BATTLER, CMP_LESS_THAN, STAT_DEF, MAX_STAT_STAGE, BattleScript_LastStandTryDef
+	jumpifstat BS_EFFECT_BATTLER, CMP_EQUAL, STAT_SPDEF, MAX_STAT_STAGE, BattleScript_RestoreAttackerButItFailed
 BattleScript_LastStandTryDef::
-	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_DEF, DECREASE, 1, BattleScript_LastStandTrySpDef, ANIM_ON
+	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_DEF, INCREASE, 1, BattleScript_LastStandTrySpDef, ANIM_ON
 BattleScript_LastStandTrySpDef:
-	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPDEF, DECREASE, 1, BattleScript_LastStandTryAttack, ANIM_ON
+	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_SPDEF, INCREASE, 1, BattleScript_LastStandTryAttack, ANIM_ON
 BattleScript_LastStandTryAttack:
 	modifybattlerstatstage BS_EFFECT_BATTLER, STAT_ATK, INCREASE, 1, BattleScript_LastStandTrySpAtk, ANIM_ON
 BattleScript_LastStandTrySpAtk:
@@ -6483,6 +6517,8 @@ BattleScript_AftermathDmg::
 	pause B_WAIT_TIME_SHORT
 	call BattleScript_AbilityPopUpScripting
 	jumpifability BS_ATTACKER, ABILITY_MAGIC_GUARD, BattleScript_AftermathDmgRet
+	jumpifability BS_ATTACKER, ABILITY_INDOMITABLE, BattleScript_AftermathDmgRet
+	jumpifability BS_ATTACKER, ABILITY_THICK_FAT, BattleScript_AftermathDmgRet
 	healthbarupdate BS_ATTACKER, PASSIVE_HP_UPDATE
 	datahpupdate BS_ATTACKER, PASSIVE_HP_UPDATE
 	printstring STRINGID_AFTERMATHDMG
@@ -6495,6 +6531,8 @@ BattleScript_InnardsOutDmg::
 	pause B_WAIT_TIME_SHORT
 	call BattleScript_AbilityPopUpScripting
 	jumpifability BS_ATTACKER, ABILITY_MAGIC_GUARD, BattleScript_InnardsOutDmgRet
+	jumpifability BS_ATTACKER, ABILITY_INDOMITABLE, BattleScript_InnardsOutDmgRet
+	jumpifability BS_ATTACKER, ABILITY_THICK_FAT, BattleScript_InnardsOutDmgRet
 	healthbarupdate BS_ATTACKER, PASSIVE_HP_UPDATE
 	datahpupdate BS_ATTACKER, PASSIVE_HP_UPDATE
 	printstring STRINGID_AFTERMATHDMG
@@ -7762,6 +7800,13 @@ BattleScript_FlashFireBoost::
 	printfromtable gFlashFireStringIds
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_MoveEnd
+	
+BattleScript_FlashFireBoostOnFaint::
+	pause B_WAIT_TIME_SHORT
+	call BattleScript_AbilityPopUp
+	printfromtable gFlashFireStringIds
+	waitmessage B_WAIT_TIME_LONG
+	return
 
 BattleScript_AbilityPreventsPhasingOut::
 	call BattleScript_AbilityPreventsPhasingOutRet
@@ -7954,7 +7999,7 @@ BattleScript_TargetsStatWasMaxedOutRet:
 
 BattleScript_BattlerAbilityStatRaiseOnSwitchInIntrepid::
 	call BattleScript_AbilityPopUpScripting
-	setstatchanger STAT_ATK, 1, FALSE
+	setstatchanger STAT_ATK, 3, FALSE
 	statbuffchange BS_SCRIPTING, STAT_CHANGE_NOT_PROTECT_AFFECTED | STAT_CHANGE_CERTAIN, BattleScript_BattlerAbilityStatRaiseOnSwitchInIntrepidRet
 	waitanimation
 	printstring STRINGID_SCRIPTINGABILITYSTATRAISE
@@ -7964,7 +8009,7 @@ BattleScript_BattlerAbilityStatRaiseOnSwitchInIntrepidRet:
 
 BattleScript_BattlerAbilityStatRaiseOnSwitchInDauntless::
 	call BattleScript_AbilityPopUpScripting
-	setstatchanger STAT_DEF, 1, FALSE
+	setstatchanger STAT_DEF, 3, FALSE
 	statbuffchange BS_SCRIPTING, STAT_CHANGE_NOT_PROTECT_AFFECTED | STAT_CHANGE_CERTAIN, BattleScript_BattlerAbilityStatRaiseOnSwitchInDauntlessRet
 	waitanimation
 	printstring STRINGID_SCRIPTINGABILITYSTATRAISE
@@ -8275,7 +8320,7 @@ BattleScript_ForewarnActivates::
 	call BattleScript_AbilityPopUp
 	printstring STRINGID_FOREWARNACTIVATES
 	waitmessage B_WAIT_TIME_LONG
-	end3
+	jumptocalledmove TRUE
 
 BattleScript_DarkAuraActivates::
 	call BattleScript_AbilityPopUp
@@ -8384,6 +8429,14 @@ BattleScript_BanefulBunkerEffect::
 BattleScript_CuteCharmActivates::
 	call BattleScript_AbilityPopUp
 	volatileanimation BS_ATTACKER, VOLATILE_INFATUATION
+	printstring STRINGID_PKMNSXINFATUATEDY
+	waitmessage B_WAIT_TIME_LONG
+	call BattleScript_TryDestinyKnotTarget
+	return
+	
+BattleScript_CuteCharmActivatesOnTarget::
+	call BattleScript_AbilityPopUp
+	volatileanimation BS_TARGET, VOLATILE_INFATUATION
 	printstring STRINGID_PKMNSXINFATUATEDY
 	waitmessage B_WAIT_TIME_LONG
 	call BattleScript_TryDestinyKnotTarget
@@ -9454,6 +9507,22 @@ BattleScript_TargetAbilityStatRaiseRetStamina::
 	call BattleScript_StatUp
 BattleScript_TargetAbilityStatRaiseRetStamina_End:
 	return
+	
+BattleScript_TargetAbilityStatRaiseRetPerserverance::
+	setstatchanger STAT_SPDEF, 1, FALSE
+	call BattleScript_AbilityPopUp
+	statbuffchange BS_TARGET, STAT_CHANGE_CERTAIN, BattleScript_TargetAbilityStatRaiseRetPerserverance_End
+	call BattleScript_StatUp
+BattleScript_TargetAbilityStatRaiseRetPerserverance_End:
+	return
+	
+BattleScript_TargetAbilityStatRaiseRetCalculation::
+	statbuffchange BS_TARGET, STAT_CHANGE_ALLOW_PTR | STAT_CHANGE_ONLY_CHECKING, BattleScript_TargetAbilityStatRaiseRetCalculation_End
+	call BattleScript_AbilityPopUp
+	statbuffchange BS_TARGET, STAT_CHANGE_CERTAIN, BattleScript_TargetAbilityStatRaiseRetCalculation_End
+	call BattleScript_StatUp
+BattleScript_TargetAbilityStatRaiseRetCalculation_End:
+	return
 
 BattleScript_TargetAbilityStatRaiseRetStamina2::
 	saveattacker
@@ -9463,6 +9532,17 @@ BattleScript_TargetAbilityStatRaiseRetStamina2::
 	statbuffchange BS_ATTACKER, STAT_CHANGE_CERTAIN, BattleScript_TargetAbilityStatRaiseRetStamina2_End
 	call BattleScript_StatUp
 BattleScript_TargetAbilityStatRaiseRetStamina2_End:
+	restoreattacker
+	return
+	
+BattleScript_TargetAbilityStatRaiseRetPerserverance2::
+	saveattacker
+	copybyte gBattlerAttacker, gEffectBattler
+	setstatchanger STAT_SPDEF, 1, FALSE
+	call BattleScript_AbilityPopUp
+	statbuffchange BS_ATTACKER, STAT_CHANGE_CERTAIN, BattleScript_TargetAbilityStatRaiseRetPerserverance2_End
+	call BattleScript_StatUp
+BattleScript_TargetAbilityStatRaiseRetPerserverance2_End:
 	restoreattacker
 	return
 
